@@ -1,0 +1,45 @@
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -4239,7 +4239,8 @@
+ 	std::string currentEmul = system->getEmulator(false);
+ 	std::string defaultEmul = system->getDefaultEmulator();
+ 
+-	emul_choice->add(_("AUTO"), "", false);
++	// EmuELEC: show what AUTO resolves to
++	emul_choice->add(defaultEmul.empty() ? std::string(_("AUTO")) : (std::string(_("AUTO")) + " (" + defaultEmul + ")"), "", false);
+ 
+ 	bool found = false;
+ 	for (auto emul : system->getEmulators())
+@@ -4264,8 +4265,9 @@
+ 		std::string currentCore = system->getCore(false);
+ 		std::string defaultCore = system->getDefaultCore(emulatorName);
+ 
+-		core_choice->clear();	
+-		core_choice->add(_("AUTO"), "", false);
++		core_choice->clear();
++		// EmuELEC: show what AUTO resolves to
++		core_choice->add(defaultCore.empty() ? std::string(_("AUTO")) : (std::string(_("AUTO")) + " (" + defaultCore + ")"), "", false);
+ 
+ 		bool found = false;
+ 
+@@ -6117,7 +6119,19 @@
+ 	if (systemData->hasEmulatorSelection())
+ 	{
+ 		auto emulChoice = std::make_shared<OptionListComponent<std::string>>(mWindow, _("Emulator"), false);
+-		emulChoice->add(_("AUTO"), "", false);
++		// EmuELEC: show what AUTO resolves to. For a game, AUTO means "whatever the system uses";
++		// for a system it is the default from the systems file.
++		std::string autoEmul = fileData != nullptr ? systemData->getEmulator(true) : systemData->getDefaultEmulator();
++		std::string autoCore = fileData != nullptr ? systemData->getCore(true) : systemData->getDefaultCore(autoEmul);
++		std::string autoLabel = _("AUTO");
++		if (!autoEmul.empty())
++		{
++			autoLabel += " (" + autoEmul;
++			if (!autoCore.empty() && autoCore != autoEmul)
++				autoLabel += ": " + Utils::String::replace(autoCore, "_", " ");
++			autoLabel += ")";
++		}
++		emulChoice->add(autoLabel, "", false);
+ 		for (auto& emul : systemData->getEmulators())
+ 		{
+ 			if (emul.cores.size() == 0)
