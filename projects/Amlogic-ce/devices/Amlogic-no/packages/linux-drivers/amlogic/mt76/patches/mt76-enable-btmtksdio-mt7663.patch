@@ -1,0 +1,15 @@
+--- a/bluetooth/btmtksdio.c
++++ b/bluetooth/btmtksdio.c
+@@ -64,9 +64,10 @@
+ };
+ 
+ static const struct sdio_device_id btmtksdio_table[] = {
+-/*	{SDIO_DEVICE(SDIO_VENDOR_ID_MEDIATEK, SDIO_DEVICE_ID_MEDIATEK_MT7663),
++	/* EmuELEC: enable the in-kernel style driver for the MT7663 (firmware mediatek/mt7663pr2h.bin) */
++	{SDIO_DEVICE(SDIO_VENDOR_ID_MEDIATEK, SDIO_DEVICE_ID_MEDIATEK_MT7663),
+ 	 .driver_data = (kernel_ulong_t)&mt7663_data },
+-	{SDIO_DEVICE(SDIO_VENDOR_ID_MEDIATEK, SDIO_DEVICE_ID_MEDIATEK_MT7668),
++/*	{SDIO_DEVICE(SDIO_VENDOR_ID_MEDIATEK, SDIO_DEVICE_ID_MEDIATEK_MT7668),
+ 	 .driver_data = (kernel_ulong_t)&mt7668_data }, */
+ 	{SDIO_DEVICE(SDIO_VENDOR_ID_MEDIATEK, SDIO_DEVICE_ID_MEDIATEK_MT7961),
+ 	 .driver_data = (kernel_ulong_t)&mt7921_data },
