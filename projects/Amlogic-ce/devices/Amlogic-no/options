@@ -160,3 +160,6 @@
 
   # TEE supported SoC
     TEE_SOC="S928X A311D2 S905W2 S905X4 S905Y4"
+
+  # libretro PPSSPP core (upstream dropped it for the standalone build; kept here as the default PSP emulator)
+  LIBRETRO_CORES+=" ppsspp"
