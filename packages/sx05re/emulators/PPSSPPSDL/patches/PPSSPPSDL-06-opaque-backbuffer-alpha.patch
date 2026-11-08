@@ -1,0 +1,64 @@
+--- a/Common/GPU/OpenGL/GLQueueRunner.cpp
++++ b/Common/GPU/OpenGL/GLQueueRunner.cpp
+@@ -791,6 +791,8 @@
+ 	// State filtering tracking.
+ 	int attrMask = 0;
+ 	int colorMask = -1;
++	int blendMask = 0;
++	int clearColorMask = 0;
+ 	int depthMask = -1;
+ 	int depthFunc = -1;
+ 	GLuint curArrayBuffer = (GLuint)0;
+@@ -915,9 +917,15 @@
+ 				glDisable(GL_BLEND);
+ 				blendEnabled = false;
+ 			}
+-			if (c.blend.mask != colorMask) {
+-				glColorMask(c.blend.mask & 1, (c.blend.mask >> 1) & 1, (c.blend.mask >> 2) & 1, (c.blend.mask >> 3) & 1);
+-				colorMask = c.blend.mask;
++			blendMask = c.blend.mask;
++#if defined(USING_FBDEV) && !defined(__LIBRETRO__)
++			// EmuELEC: the fbdev display treats backbuffer alpha as transparency, so never write alpha to it.
++			if (!curFB_)
++				blendMask &= ~8;
++#endif
++			if (blendMask != colorMask) {
++				glColorMask(blendMask & 1, (blendMask >> 1) & 1, (blendMask >> 2) & 1, (blendMask >> 3) & 1);
++				colorMask = blendMask;
+ 			}
+ 			CHECK_GL_ERROR_IF_DEBUG();
+ 			break;
+@@ -946,12 +954,22 @@
+ 			} else {
+ 				glScissor(c.clear.scissorX, c.clear.scissorY, c.clear.scissorW, c.clear.scissorH);
+ 			}
+-			if (c.clear.colorMask != colorMask) {
+-				glColorMask(c.clear.colorMask & 1, (c.clear.colorMask >> 1) & 1, (c.clear.colorMask >> 2) & 1, (c.clear.colorMask >> 3) & 1);
++			clearColorMask = c.clear.colorMask;
++#if defined(USING_FBDEV) && !defined(__LIBRETRO__)
++			// EmuELEC: clear the backbuffer alpha to opaque (see BLEND above).
++			if (!curFB_ && (c.clear.clearMask & GL_COLOR_BUFFER_BIT))
++				clearColorMask |= 8;
++#endif
++			if (clearColorMask != colorMask) {
++				glColorMask(clearColorMask & 1, (clearColorMask >> 1) & 1, (clearColorMask >> 2) & 1, (clearColorMask >> 3) & 1);
+ 			}
+ 			if (c.clear.clearMask & GL_COLOR_BUFFER_BIT) {
+ 				float color[4];
+ 				Uint8x4ToFloat4(color, c.clear.clearColor);
++#if defined(USING_FBDEV) && !defined(__LIBRETRO__)
++				if (!curFB_)
++					color[3] = 1.0f;
++#endif
+ 				glClearColor(color[0], color[1], color[2], color[3]);
+ 			}
+ 			if (c.clear.clearMask & GL_DEPTH_BUFFER_BIT) {
+@@ -970,7 +988,7 @@
+ 			}
+ 			glClear(c.clear.clearMask);
+ 			// Restore the color mask if it was different.
+-			if (c.clear.colorMask != colorMask) {
++			if (clearColorMask != colorMask) {
+ 				glColorMask(colorMask & 1, (colorMask >> 1) & 1, (colorMask >> 2) & 1, (colorMask >> 3) & 1);
+ 			}
+ 			if (c.clear.scissorW == 0) {
