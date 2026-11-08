@@ -1,0 +1,33 @@
+# EmuELEC Amlogic-no (S905Y4) – list of changes
+
+Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to it.
+
+## A. Build fixes
+1. `packages/addons/addon-depends/system-tools-depends/evtest/package.mk` – fixes an early build failure of the evtest package so the full image can finish.
+2. `packages/sx05re/emulators/hatarisa/portaudio/package.mk` – fixes the portaudio build failure used by Hatari/ecwolf.
+
+## B. Emulators
+3. `packages/sx05re/emulators/PPSSPPSDL/patches/PPSSPPSDL-06-opaque-backbuffer-alpha.patch` (new) – standalone PPSSPP showed a black screen after the splash because the Mali window surface used its alpha channel. The patch forces the backbuffer alpha to opaque (masks alpha on clears/blends), so the picture shows.
+4. `projects/Amlogic-ce/devices/Amlogic-no/options` – appends `LIBRETRO_CORES+=" ppsspp"` so the libretro PPSSPP core is built into the image (it was missing for this device).
+5. `packages/sx05re/emuelec-emulationstation/config/es_systems.json` – standalone emulator is now the default for PSP, fbneo, intellivision, mvem, n64, atomiswave, dreamcast, naomi, neogeo, psx, ti99; libretro cores stay selectable. The `default` flags on the libretro entries were removed so each system has exactly one default (checked with the generator).
+6. Box-only (not in image): PPSSPP FPS counter on, L2 bound to Pause in `controls.ini`, shader entry removed from `ppsspp.ini`, P1/P2 controller order in `es_settings.cfg` (PS4 = player 1, Zikway = player 2).
+
+## C. EmulationStation UI
+7. `.../emuelec-emulationstation/patches/emuelec-emulationstation-skyscraper-scraper.patch` (new) – adds Skyscraper as a scraper in the scraper menu (SkyscraperScraper.h/.cpp, registered next to ScreenScraper, CMake entries), with the same item selection (images, thumbnails, logos, videos, ratings, region) as ScreenScraper.
+8. `packages/sx05re/tools/scrapers/Skyscraper/scripts/skyscraper-es-one.sh` (new, executable) – helper ES calls per game: gathers with `-s screenscraper`, then generates with `-f emulationstation`; credentials are read from a private file, never the command line.
+9. `.../emuelec-emulationstation/patches/emuelec-emulationstation-auto-emulator-label.patch` (new) – emulator selection shows `AUTO (name)` so you can see which emulator "automatic" actually uses.
+10. The opaque-alpha ES patch (green tint test) was removed again; the TV was the cause.
+
+## D. Wi-Fi / Bluetooth (MT7663 SDIO)
+11. `projects/Amlogic-ce/devices/Amlogic-no/packages/linux-drivers/amlogic/mt76/patches/mt76-enable-btmtksdio-mt7663.patch` (new) – enables the MT7663 entry in the standard `btmtksdio` driver (MT7668 stays disabled). This replaced the vendor Bluetooth driver, which hung boot.
+12. `.../filesystem/usr/lib/modprobe.d/bt-mt7668-blacklist.conf` (new) – blacklists the vendor `bt_mt7668` module so it cannot hang boot.
+13. `.../filesystem/usr/lib/kernel-overlays/base/lib/firmware/mediatek/` (new) – ships `mt7663pr2h.bin`, `mt7663pr2h_rebb.bin`, `mt7663_n9_v3.bin`, `mt7663_n9_rebb.bin` so Wi-Fi and Bluetooth find their firmware without a manual copy.
+
+## E. Front display and remote
+14. `.../openvfd-driver/scripts/openvfd-start` and `.../amremote/scripts/remote-config` – marked executable; without it the front-display and IR-remote services failed at boot.
+
+## F. Box-only workarounds (to remove after flashing the new image)
+`custom_start.sh` blocks (Wi-Fi firmware path/reload, PPSSPP bind mount, Bluetooth insmod), the bind-mounted `/storage/PPSSPPSDL.patched` and `/storage/emulationstation.skyscraper`, `/storage/bt-driver`, `/storage/firmware`, the systemd drop-in `emustation.service.d/skyscraper.conf`, and the `usbopts='modprobe.blacklist=bt_mt7668'` line in `/flash/config.ini`. Backups with `.bak*`/`.orig` suffixes sit next to the original files.
+
+## G. Not changed / reverted
+The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were all reverted; the problem was on the TV side. No ScreenScraper developer credentials were added.
