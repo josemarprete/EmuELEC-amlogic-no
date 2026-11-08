@@ -1,0 +1,353 @@
+--- a/es-app/CMakeLists.txt
++++ b/es-app/CMakeLists.txt
+@@ -110,6 +110,7 @@
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/GamesDBJSONScraper.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/GamesDBJSONScraperResources.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ArcadeDBJSONScraper.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/SkyscraperScraper.h
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/HfsDBScraper.h
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/IGDBScraper.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ScreenScraper.h    
+@@ -217,6 +218,7 @@
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/HfsDBScraper.cpp
+ 	${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/IGDBScraper.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/ScreenScraper.cpp	
++    ${CMAKE_CURRENT_SOURCE_DIR}/src/scrapers/SkyscraperScraper.cpp
+ 
+     # Views
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/views/gamelist/BasicGameListView.cpp
+--- a/es-app/src/scrapers/Scraper.cpp
++++ b/es-app/src/scrapers/Scraper.cpp
+@@ -4,6 +4,7 @@
+ #include "ArcadeDBJSONScraper.h"
+ #include "GamesDBJSONScraper.h"
+ #include "ScreenScraper.h"
++#include "SkyscraperScraper.h"
+ #include "Log.h"
+ #include "Settings.h"
+ #include "SystemData.h"
+@@ -25,6 +26,7 @@
+ #ifdef SCREENSCRAPER_DEV_LOGIN
+ 	{ "ScreenScraper", new ScreenScraperScraper() },
+ #endif
++{ "Skyscraper", new SkyscraperScraper() },
+ 
+ #ifdef GAMESDB_APIKEY
+ 	{ "TheGamesDB", new TheGamesDBScraper() },
+--- a/es-app/src/scrapers/SkyscraperScraper.cpp
++++ b/es-app/src/scrapers/SkyscraperScraper.cpp
+@@ -0,0 +1,261 @@
++#include "scrapers/SkyscraperScraper.h"
++
++#include "FileData.h"
++#include "Log.h"
++#include "Settings.h"
++#include "SystemData.h"
++#include "utils/FileSystemUtil.h"
++#include <pugixml/src/pugixml.hpp>
++
++#include <cstdlib>
++#include <fcntl.h>
++#include <map>
++#include <sys/stat.h>
++#include <thread>
++#include <unistd.h>
++
++namespace
++{
++	std::string shellQuote(const std::string& value)
++	{
++		std::string quoted = "'";
++		for (char c : value)
++		{
++			if (c == '\'')
++				quoted += "'\\''";
++			else
++				quoted += c;
++		}
++		return quoted + "'";
++	}
++
++	std::string findHelper()
++	{
++		const char* candidates[] = { "/storage/.config/skyscraper/es-scrape-one.sh", "/usr/bin/skyscraper-es-one.sh" };
++		for (auto candidate : candidates)
++			if (Utils::FileSystem::exists(candidate))
++				return candidate;
++
++		return "";
++	}
++
++	const std::map<std::string, std::string>& platformMap()
++	{
++		static const std::map<std::string, std::string> platforms = []()
++		{
++			std::map<std::string, std::string> m;
++
++			// Systems whose EmulationStation name is also the Skyscraper platform name
++			const char* same[] = {
++				"atomiswave", "naomi", "dreamcast", "neogeo", "psp", "psx", "daphne", "arcade", "mame-libretro", "ports",
++				"saturn", "segacd", "megadrive", "genesis", "nes", "snes", "gba", "n64", "gb", "gbc", "gamegear",
++				"mastersystem", "pcengine", "3do", "amiga", "c64", "zxspectrum", "msx", "wii", "3ds", "nds", "switch",
++				"ps2", "pico8", "easyrpg", "scummvm", "pc", "fba" };
++
++			for (auto name : same)
++				m[name] = name;
++
++			// Different names
++			m["fbneo"] = "fba";
++			m["mame"] = "arcade";
++			m["dos"] = "pc";
++
++			return m;
++		}();
++
++		return platforms;
++	}
++
++	std::atomic<int> sRequestCounter(0);
++
++	std::string childText(const pugi::xml_node& game, const char* name)
++	{
++		return game.child(name).text().get();
++	}
++}
++
++std::string SkyscraperScraper::getPlatform(SystemData* system)
++{
++	if (system == nullptr)
++		return "";
++
++	auto it = platformMap().find(system->getName());
++	return it == platformMap().cend() ? "" : it->second;
++}
++
++bool SkyscraperScraper::isSupportedPlatform(SystemData* system)
++{
++	return !getPlatform(system).empty();
++}
++
++// This list drives the scraper settings menu (image/box/logo source, region, rating, video), exactly as it does for
++// ScreenScraper. Only media that Skyscraper can really deliver are listed.
++const std::set<Scraper::ScraperMediaSource>& SkyscraperScraper::getSupportedMedias()
++{
++	static std::set<ScraperMediaSource> mdds =
++	{
++		ScraperMediaSource::Screenshot,
++		ScraperMediaSource::Box2d,
++		ScraperMediaSource::Marquee,
++		ScraperMediaSource::Wheel,
++		ScraperMediaSource::Video,
++		ScraperMediaSource::Ratings,
++		ScraperMediaSource::Region
++	};
++
++	return mdds;
++}
++
++void SkyscraperScraper::generateRequests(const ScraperSearchParams& params,
++	std::queue<std::unique_ptr<ScraperRequest>>& requests,
++	std::vector<ScraperSearchResult>& results)
++{
++	requests.push(std::unique_ptr<ScraperRequest>(new SkyscraperRequest(results, params)));
++}
++
++SkyscraperRequest::SkyscraperRequest(std::vector<ScraperSearchResult>& resultsWrite, const ScraperSearchParams& params)
++	: ScraperRequest(resultsWrite), mState(std::make_shared<State>())
++{
++	setStatus(ASYNC_IN_PROGRESS);
++
++	std::string platform = SkyscraperScraper::getPlatform(params.system);
++	std::string helper = findHelper();
++
++	if (platform.empty() || helper.empty() || params.game == nullptr)
++	{
++		LOG(LogWarning) << "Skyscraper: unavailable for this game (platform='" << platform << "', helper='" << helper << "')";
++		mState->done = true;
++		return;
++	}
++
++	::mkdir("/tmp/skyscraper-es", 0700);
++	mOutDir = "/tmp/skyscraper-es/" + std::to_string((long)getpid()) + "-" + std::to_string(++sRequestCounter);
++
++	// The account is handed over in a private file (not on the command line, where `ps` could show it).
++	// The helper script reads it and deletes it.
++	std::string credsFile;
++	std::string user = Settings::getInstance()->getString("ScreenScraperUser");
++	std::string pass = Settings::getInstance()->getString("ScreenScraperPass");
++	if (!user.empty() && !pass.empty())
++	{
++		credsFile = mOutDir + ".creds";
++		int fd = ::open(credsFile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
++		if (fd >= 0)
++		{
++			std::string data = user + "\n" + pass + "\n";
++			if (::write(fd, data.c_str(), data.size()) < 0)
++				credsFile.clear();
++			::close(fd);
++		}
++		else
++			credsFile.clear();
++	}
++
++	std::string command = shellQuote(helper) + " " + shellQuote(platform) + " " + shellQuote(params.game->getPath()) + " " + shellQuote(mOutDir) + " " + shellQuote(credsFile);
++
++	// What the settings menu asks for: preferred region, and whether videos should be downloaded at all.
++	std::string region = Settings::getInstance()->getString("ScraperRegion");
++	if (!region.empty())
++		command += " " + shellQuote("region=" + region);
++
++	if (Settings::getInstance()->getBool("ScrapeVideos"))
++		command += " " + shellQuote("videos=1");
++
++	command += " >/dev/null 2>&1";
++
++	LOG(LogInfo) << "Skyscraper: scraping " << params.game->getPath() << " (" << platform << ")";
++
++	// Skyscraper can take a while (it hashes the game and queries the web), so run it off the UI thread.
++	auto state = mState;
++	std::thread([state, command]()
++	{
++		state->exitCode = ::system(command.c_str());
++		state->done = true;
++	}).detach();
++}
++
++void SkyscraperRequest::update()
++{
++	if (mStatus != ASYNC_IN_PROGRESS || !mState->done)
++		return;
++
++	if (mState->exitCode == 0 && !mOutDir.empty())
++		parseResult();
++	else if (!mOutDir.empty())
++		LOG(LogInfo) << "Skyscraper: no result (exit code " << mState->exitCode << ")";
++
++	setStatus(ASYNC_DONE);
++}
++
++void SkyscraperRequest::parseResult()
++{
++	pugi::xml_document doc;
++	if (!doc.load_file((mOutDir + "/gamelist.xml").c_str()))
++		return;
++
++	pugi::xml_node game = doc.child("gameList").child("game");
++	if (!game)
++		return;
++
++	ScraperSearchResult result("Skyscraper");
++
++	std::string name = childText(game, "name");
++	if (name.empty())
++		return;
++
++	auto settings = Settings::getInstance();
++
++	result.mdl.set(MetaDataId::Name, name);
++	result.mdl.set(MetaDataId::Desc, childText(game, "desc"));
++	result.mdl.set(MetaDataId::Developer, childText(game, "developer"));
++	result.mdl.set(MetaDataId::Publisher, childText(game, "publisher"));
++	result.mdl.set(MetaDataId::Genre, childText(game, "genre"));
++	result.mdl.set(MetaDataId::Players, childText(game, "players"));
++
++	// COMMUNITY RATING switch
++	std::string rating = childText(game, "rating");
++	if (settings->getBool("ScrapeRatings") && !rating.empty())
++		result.mdl.set(MetaDataId::Rating, rating);
++	else
++		result.mdl.set(MetaDataId::Rating, "-1");
++
++	std::string releaseDate = childText(game, "releasedate");
++	if (!releaseDate.empty())
++		result.mdl.set(MetaDataId::ReleaseDate, releaseDate);
++
++	// Media: Skyscraper wrote local files; EmulationStation copies them from file:// URLs.
++	auto addMedia = [&result](MetaDataId id, const std::string& path)
++	{
++		if (path.empty() || !Utils::FileSystem::exists(path))
++			return;
++
++		std::string extension = Utils::FileSystem::getExtension(path);
++		result.urls[id] = ScraperSearchItem("file://" + path, extension);
++	};
++
++	std::string screenshot = childText(game, "image");      // Skyscraper screenshot
++	std::string box2d = childText(game, "thumbnail");       // Skyscraper cover (2D box)
++	std::string logo = childText(game, "marquee");          // Skyscraper marquee/wheel
++	std::string video = childText(game, "video");
++
++	// IMAGE SOURCE (<image>): screenshot or 2D box
++	std::string imageSource = settings->getString("ScrapperImageSrc");
++	if (imageSource == "ss")
++		addMedia(MetaDataId::Image, screenshot);
++	else if (imageSource == "box-2D")
++		addMedia(MetaDataId::Image, box2d);
++
++	// BOX SOURCE (<thumbnail>): 2D box
++	if (settings->getString("ScrapperThumbSrc") == "box-2D")
++		addMedia(MetaDataId::Thumbnail, box2d);
++
++	// LOGO SOURCE (<marquee>): any non-empty choice maps to Skyscraper's single logo image
++	if (!settings->getString("ScrapperLogoSrc").empty())
++		addMedia(MetaDataId::Marquee, logo);
++
++	// VIDEO switch
++	if (settings->getBool("ScrapeVideos"))
++		addMedia(MetaDataId::Video, video);
++
++	mResults.push_back(result);
++}
+\ No newline at end of file
+--- a/es-app/src/scrapers/SkyscraperScraper.h
++++ b/es-app/src/scrapers/SkyscraperScraper.h
+@@ -0,0 +1,48 @@
++#pragma once
++#ifndef ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H
++#define ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H
++
++#include "scrapers/Scraper.h"
++
++#include <atomic>
++#include <memory>
++
++// Scraper that runs the Skyscraper tool (ScreenScraper source) for one game at a time and reads the
++// EmulationStation gamelist it generates. Uses the same ScreenScraper account fields as the ScreenScraper scraper.
++class SkyscraperScraper : public Scraper
++{
++public:
++	void generateRequests(const ScraperSearchParams& params,
++		std::queue<std::unique_ptr<ScraperRequest>>& requests,
++		std::vector<ScraperSearchResult>& results) override;
++
++	bool isSupportedPlatform(SystemData* system) override;
++
++	const std::set<ScraperMediaSource>& getSupportedMedias() override;
++
++	// Skyscraper platform name for an EmulationStation system, or "" when Skyscraper has no match.
++	static std::string getPlatform(SystemData* system);
++};
++
++class SkyscraperRequest : public ScraperRequest
++{
++public:
++	SkyscraperRequest(std::vector<ScraperSearchResult>& resultsWrite, const ScraperSearchParams& params);
++
++	void update() override;
++
++private:
++	struct State
++	{
++		State() : done(false), exitCode(-1) {}
++		std::atomic<bool> done;
++		int exitCode;
++	};
++
++	void parseResult();
++
++	std::shared_ptr<State> mState;
++	std::string mOutDir;
++};
++
++#endif // ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H
+\ No newline at end of file
