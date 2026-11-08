@@ -1298,7 +1298,7 @@
       "command": "default",
       "extensions": [
         ".7z",
-		".bighard",
+        ".bighard",
         ".zip"
       ],
       "emulators": [
@@ -1306,8 +1306,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "fbneo",
-              "default": true
+              "name": "fbneo"
             },
             {
               "name": "mame2003_plus"
@@ -1321,7 +1320,8 @@
           "name": "FBNEOSA",
           "cores": [
             {
-              "name": "FbneoSA"
+              "name": "FbneoSA",
+              "default": true
             }
           ]
         }
@@ -1562,8 +1562,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "freeintv",
-              "default": true
+              "name": "freeintv"
             }
           ]
         },
@@ -1571,7 +1570,8 @@
           "name": "jzintv",
           "cores": [
             {
-              "name": "jzintv"
+              "name": "jzintv",
+              "default": true
             }
           ]
         }
@@ -1913,8 +1913,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "mupen64plus_next",
-              "default": true
+              "name": "mupen64plus_next"
             },
             {
               "name": "mupen64plus_next_alt"
@@ -1931,7 +1930,8 @@
           "name": "mupen64plussa",
           "cores": [
             {
-              "name": "rice"
+              "name": "rice",
+              "default": true
             },
             {
               "name": "glide64mk2"
@@ -2889,8 +2889,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "fbneo",
-              "default": true
+              "name": "fbneo"
             },
             {
               "name": "mame2003_plus"
@@ -2907,7 +2906,8 @@
           "name": "FBNEOSA",
           "cores": [
             {
-              "name": "FbneoSA"
+              "name": "FbneoSA",
+              "default": true
             }
           ]
         }
@@ -3117,8 +3117,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "flycast",
-              "default": true
+              "name": "flycast"
             },
             {
               "name": "flycast_32b"
@@ -3129,7 +3128,8 @@
           "name": "flycastsa",
           "cores": [
             {
-              "name": "flycastsa"
+              "name": "flycastsa",
+              "default": true
             }
           ]
         },
@@ -3176,8 +3176,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "flycast",
-              "default": true
+              "name": "flycast"
             },
             {
               "name": "flycast_32b"
@@ -3188,7 +3187,8 @@
           "name": "flycastsa",
           "cores": [
             {
-              "name": "flycastsa"
+              "name": "flycastsa",
+              "default": true
             }
           ]
         },
@@ -3584,8 +3584,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "flycast",
-              "default": true
+              "name": "flycast"
             },
             {
               "name": "flycast_32b"
@@ -3596,7 +3595,8 @@
           "name": "flycastsa",
           "cores": [
             {
-              "name": "flycastsa"
+              "name": "flycastsa",
+              "default": true
             }
           ]
         },
@@ -3932,8 +3932,7 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "pcsx_rearmed_32b",
-              "default": true
+              "name": "pcsx_rearmed_32b"
             },
             {
               "name": "pcsx_rearmed"
@@ -3947,7 +3946,8 @@
           "name": "Duckstation",
           "cores": [
             {
-              "name": "duckstation"
+              "name": "duckstation",
+              "default": true
             }
           ]
         }
@@ -3975,6 +3975,14 @@
             {
               "name": "PPSSPPSDL",
               "default": true
+            }
+          ]
+        },
+        {
+          "name": "libretro",
+          "cores": [
+            {
+              "name": "ppsspp"
             }
           ]
         }
@@ -5263,60 +5271,60 @@
 		],
 		"emulators": [
 			{
-			"name": "libretro",
-			"cores": [
-				{
-				"name": "mame",
-				"default": true
-				}
-			]
+				"name": "libretro",
+				"cores": [
+					{
+						"name": "mame"
+					}
+				]
 			},
 			{
-			"name": "ti99sim",
-			"cores": [
-				{
-				"name": "ti99sim"
-				}
-			]
+				"name": "ti99sim",
+				"cores": [
+					{
+						"name": "ti99sim",
+						"default": true
+					}
+				]
 			}
 		]
 	},
 {
-		"name": "mvem",
-		"fullname": "Milton Bradley Microvision",
-		"manufacturer": "Milton Bradley",
-		"release": "1979",
-		"hardware": "portable",
-		"path": "/storage/roms/microvsn",
-		"platform": "microvsn",
-		"theme": "microvsn",
-		"command": "default",
-		"extensions": [
-			".bin",
-			".zip",
-			".7z",
-			".cmd"
-		],
-		"emulators": [
-			{
+	"name": "mvem",
+	"fullname": "Milton Bradley Microvision",
+	"manufacturer": "Milton Bradley",
+	"release": "1979",
+	"hardware": "portable",
+	"path": "/storage/roms/microvsn",
+	"platform": "microvsn",
+	"theme": "microvsn",
+	"command": "default",
+	"extensions": [
+		".bin",
+		".zip",
+		".7z",
+		".cmd"
+	],
+	"emulators": [
+		{
 			"name": "libretro",
 			"cores": [
 				{
-				"name": "mame",
-				"default": true
+					"name": "mame"
 				}
 			]
-			},
-			{
+		},
+		{
 			"name": "mvem",
 			"cores": [
 				{
-				"name": "mvem"
+					"name": "mvem",
+					"default": true
 				}
 			]
-			}
-		]
-	},
+		}
+	]
+},
 	{
       "name": "multivision",
       "fullname": "Othello Multivision",
