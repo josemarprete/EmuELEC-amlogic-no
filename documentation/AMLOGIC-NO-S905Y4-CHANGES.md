@@ -31,3 +31,6 @@ Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to
 
 ## G. Not changed / reverted
 The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were all reverted; the problem was on the TV side. No ScreenScraper developer credentials were added.
+
+## H. Wi-Fi boot workaround (added after testing the first new image)
+15. `projects/Amlogic-ce/devices/Amlogic-no/filesystem/usr/bin/mt7663-wifi-fix` and `.../usr/lib/systemd/system/mt7663-wifi-fix.service` (new) - on this box the MT7663 Wi-Fi firmware load fails on the first attempt at boot ("Failed to get patch semaphore"), most likely because the chip is not ready yet. About 30 s after boot the service checks the kernel log and, only if that failure is present, reloads `mt7663s` once and rescans. `scripts/image` enables every device `*.service` automatically. Tested on the box as a `/storage/.config` copy: Wi-Fi came up after a reboot.

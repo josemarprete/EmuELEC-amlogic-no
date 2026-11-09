@@ -1,0 +1,10 @@
+[Unit]
+Description=Reload MT7663 Wi-Fi driver if the first firmware load failed
+After=connman.service multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mt7663-wifi-fix
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Workaround: the MT7663 SDIO Wi-Fi firmware load fails on the first attempt at boot
+# ("Failed to get patch semaphore"). Reload the driver once, after boot has settled.
+# Remove this file and mt7663-wifi-fix.service once the driver handles it.
+sleep 30
+if dmesg | grep -q "failed to load mediatek/mt7663pr2h"; then
+  connmanctl disable wifi >/dev/null 2>&1
+  ip link set wlan0 down >/dev/null 2>&1
+  modprobe -r mt7663s
+  sleep 2
+  modprobe mt7663s
+  sleep 6
+  ip link set wlan0 up >/dev/null 2>&1
+  connmanctl enable wifi >/dev/null 2>&1
+  sleep 2
+  connmanctl scan wifi >/dev/null 2>&1
+  echo "mt7663-wifi-fix: driver reloaded"
+else
+  echo "mt7663-wifi-fix: firmware loaded fine, nothing to do"
+fi
