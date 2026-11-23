@@ -1,10 +1,10 @@
-# EmuELEC fork for Amlogic-no (S905Y4 / S905W2)
+# EmuELEC fork for Amlogic-no (S4 family: tested on S905Y4 and S905W2)
 
 This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to the EmuELEC team. Open an issue on this fork instead.
 
-- Branch: `amlogic-no-s905y4`, based on the upstream `dev` branch.
+- Branch: `amlogic-no`, based on the upstream `dev` branch.
 - Target: `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64`. This covers the Amlogic S4 family. It has been tested on two TV boxes: one with an S905Y4 and a MediaTek MT7663 Wi-Fi/Bluetooth chip, and one with an S905W2 and an Amlogic W1 Wi-Fi/Bluetooth chip.
-- Every change is listed, with the reason for it, in [AMLOGIC-NO-S905Y4-CHANGES.md](AMLOGIC-NO-S905Y4-CHANGES.md).
+- Every change is listed, with the reason for it, in [AMLOGIC-NO-CHANGES.md](AMLOGIC-NO-CHANGES.md).
 
 ## What is different from upstream
 
@@ -37,7 +37,7 @@ Build on Debian/Ubuntu (Ubuntu 22.04 in WSL2 works). Install the prerequisites l
 ```bash
 git clone <this fork's URL> EmuELEC
 cd EmuELEC
-git checkout amlogic-no-s905y4
+git checkout amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
 
@@ -79,7 +79,7 @@ The fork's changes are small, separate commits, so conflicts should stay limited
 Before pushing this fork to GitHub:
 
 - Create the fork on GitHub, then add it as a remote: `git remote add fork <url>`.
-- Push the branch: `git push fork amlogic-no-s905y4`.
+- Push the branch: `git push fork amlogic-no`.
 - Make sure `packages/sx05re/emuelec-emulationstation/api_keys.txt` is not committed. It is in `.gitignore`.
 - Do not upload ROMs, BIOS files or anything else you do not have the right to distribute.
 - If you publish images, follow the license and branding terms in the main [README](../README.md):

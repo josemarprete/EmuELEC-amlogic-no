@@ -3,7 +3,7 @@ Retro emulation for Amlogic devices.
 
 > **About this fork**
 >
-> This is an unofficial fork of EmuELEC (branch `amlogic-no-s905y4`, based on the upstream `dev` branch). It is not affiliated with or supported by the EmuELEC team.
+> This is an unofficial fork of EmuELEC (branch `amlogic-no`, based on the upstream `dev` branch). It is not affiliated with or supported by the EmuELEC team.
 > It targets the `Amlogic-no` device (Amlogic S4 family, tested on S905Y4 and S905W2 TV boxes) and adds fixes for PPSSPP and OpenBOR black screens, MT7663 Wi-Fi/Bluetooth, a Skyscraper scraper, scraper fixes and an exFAT ROM partition by default.
 > See [documentation/FORK.md](documentation/FORK.md) for what is different, how to build and flash it, and known issues.
 > For the official project, releases and support, go to [EmuELEC/EmuELEC](https://github.com/EmuELEC/EmuELEC).
@@ -45,7 +45,7 @@ sudo apt install gcc make git unzip wget xz-utils libsdl2-dev libsdl2-mixer-dev 
 ```
 git clone <this fork's URL> EmuELEC
 cd EmuELEC
-git checkout amlogic-no-s905y4
+git checkout amlogic-no
 ```
 
 ### 5. Build the images

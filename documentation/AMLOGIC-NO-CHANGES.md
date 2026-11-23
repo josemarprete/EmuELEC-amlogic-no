@@ -1,4 +1,4 @@
-# EmuELEC Amlogic-no (S905Y4) – list of changes
+# EmuELEC Amlogic-no (S4 family, tested on S905Y4 and S905W2) – list of changes
 
 Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to it.
 
