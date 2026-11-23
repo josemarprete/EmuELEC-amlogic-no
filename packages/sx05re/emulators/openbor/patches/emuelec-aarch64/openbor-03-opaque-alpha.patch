@@ -1,0 +1,71 @@
+Make OpenBOR visible on Amlogic Mali (fbdev, OpenGL ES only).
+- The framebuffer alpha is used when the picture is composed, so frames drawn with alpha 0
+  show as black: use a 32-bit texture format without alpha and clear with opaque black.
+  The brightness overlay is only drawn when brightness is changed.
+- The built-in OpenGL path needs a desktop GL compatibility context and draws nothing here:
+  always use the SDL renderer (OpenGL ES 2).
+
+--- a/engine/sdl/video.c	2026-11-23 15:43:05.106739742 -0300
++++ b/engine/sdl/video.c	2026-11-23 15:43:05.123949580 -0300
+@@ -72,7 +72,7 @@
+ 	strncpy(windowTitle, title, sizeof(windowTitle)-1);
+ }
+ 
+-static unsigned pixelformats[4] = {SDL_PIXELFORMAT_INDEX8, SDL_PIXELFORMAT_BGR565, SDL_PIXELFORMAT_BGR888, SDL_PIXELFORMAT_ABGR8888};
++static unsigned pixelformats[4] = {SDL_PIXELFORMAT_INDEX8, SDL_PIXELFORMAT_BGR565, SDL_PIXELFORMAT_BGR888, SDL_PIXELFORMAT_BGR888};
+ 
+ int SetVideoMode(int w, int h, int bpp, bool gl)
+ {
+@@ -173,8 +173,10 @@
+ 	assert(videomodes.pixel == 2 || videomodes.pixel == 4);
+ 
+ 	// try OpenGL initialization first
+-	if(savedata.usegl && video_gl_set_mode(videomodes)) return 1;
+-	else opengl = 0;
++	// The OpenGL path needs a desktop GL compatibility context, which Mali (GLES only) does not have:
++	// it shows a black picture. Always use the SDL renderer (OpenGL ES 2) instead.
++	savedata.usegl = 0;
++	opengl = 0;
+ 
+ 	if(!SetVideoMode(videomodes.hRes * videomodes.hScale,
+ 	                 videomodes.vRes * videomodes.vScale,
+@@ -211,7 +213,7 @@
+ 
+ void blit()
+ {
+-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
++	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+ 	SDL_RenderClear(renderer);
+ 	SDL_RenderCopy(renderer, texture, NULL, NULL);
+ 
+@@ -219,7 +221,9 @@
+ 		SDL_SetRenderDrawColor(renderer, 255, 255, 255, brightness-1);
+ 	else if (brightness < 0)
+ 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, (-brightness)-1);
+-	SDL_RenderFillRect(renderer, NULL);
++	// only draw the brightness overlay when there is one: the draw colour is opaque black otherwise
++	if (brightness != 0)
++		SDL_RenderFillRect(renderer, NULL);
+ 
+ 	SDL_RenderPresent(renderer);
+ }
+@@ -260,7 +264,7 @@
+ {
+ 	if(opengl) { video_gl_clearscreen(); return; }
+ 
+-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
++	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+ 	SDL_RenderClear(renderer);
+ 	SDL_RenderPresent(renderer);
+ }
+--- a/engine/sdl/opengl.c	2026-11-23 15:43:05.106835142 -0300
++++ b/engine/sdl/opengl.c	2026-11-23 15:43:05.125660325 -0300
+@@ -287,7 +287,7 @@
+ 	SDL_GL_GetDrawableSize(window, &viewportWidth, &viewportHeight);
+ 
+ 	// set background to black
+-	glClearColor(0.0, 0.0, 0.0, 0.0);
++	glClearColor(0.0, 0.0, 0.0, 1.0);
+ 	glClear(GL_COLOR_BUFFER_BIT);
+ 
+ 	// disable unneeded features
