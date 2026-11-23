@@ -36,7 +36,7 @@
  	{ "TheGamesDB", new TheGamesDBScraper() },
 --- a/es-app/src/scrapers/SkyscraperScraper.cpp
 +++ b/es-app/src/scrapers/SkyscraperScraper.cpp
-@@ -0,0 +1,261 @@
+@@ -0,0 +1,286 @@
 +#include "scrapers/SkyscraperScraper.h"
 +
 +#include "FileData.h"
@@ -89,7 +89,14 @@
 +				"atomiswave", "naomi", "dreamcast", "neogeo", "psp", "psx", "daphne", "arcade", "mame-libretro", "ports",
 +				"saturn", "segacd", "megadrive", "genesis", "nes", "snes", "gba", "n64", "gb", "gbc", "gamegear",
 +				"mastersystem", "pcengine", "3do", "amiga", "c64", "zxspectrum", "msx", "wii", "3ds", "nds", "switch",
-+				"ps2", "pico8", "easyrpg", "scummvm", "pc", "fba" };
++				"ps2", "pico8", "easyrpg", "scummvm", "pc", "fba",
++				// more systems whose EmulationStation name matches a Skyscraper platform
++				"pcenginecd", "openbor", "sega32x", "megacd", "neogeocd", "atarilynx", "atari2600", "atari5200",
++				"atari7800", "atari800", "atarijaguar", "atarist", "coleco", "intellivision", "vectrex", "virtualboy",
++				"wonderswan", "wonderswancolor", "ngp", "ngpc", "sg-1000", "msx2", "x68000", "zx81", "c16", "c128",
++				"vic20", "amstradcpc", "amigacd32", "fds", "pokemini", "ti99", "videopac", "channelf", "gameandwatch",
++				"gc", "wiiu", "pcfx", "pc88", "pc98", "x1", "oric", "trs-80", "dragon32", "coco", "moto", "apple2",
++				"zmachine", "mame-advmame", "mame-mame4all" };
 +
 +			for (auto name : same)
 +				m[name] = name;
@@ -98,6 +105,11 @@
 +			m["fbneo"] = "fba";
 +			m["mame"] = "arcade";
 +			m["dos"] = "pc";
++			m["fbn"] = "fba";            // EmuELEC calls the FinalBurn Neo system "fbn"
++			m["neocd"] = "neogeocd";
++			m["supergrafx"] = "pcengine";
++			m["tg16"] = "pcengine";
++			m["tg16cd"] = "pcenginecd";
 +
 +			return m;
 +		}();
@@ -153,7 +165,7 @@
 +}
 +
 +SkyscraperRequest::SkyscraperRequest(std::vector<ScraperSearchResult>& resultsWrite, const ScraperSearchParams& params)
-+	: ScraperRequest(resultsWrite), mState(std::make_shared<State>())
++	: ScraperRequest(resultsWrite), mState(std::make_shared<State>()), mParams(params)
 +{
 +	setStatus(ASYNC_IN_PROGRESS);
 +
@@ -262,14 +274,27 @@
 +	if (!releaseDate.empty())
 +		result.mdl.set(MetaDataId::ReleaseDate, releaseDate);
 +
-+	// Media: Skyscraper wrote local files; EmulationStation copies them from file:// URLs.
-+	auto addMedia = [&result](MetaDataId id, const std::string& path)
++	// Media: Skyscraper already wrote local files. EmulationStation's downloader only accepts HTTP replies
++	// (a file:// transfer has status 0 and is silently dropped), so copy them to the game's media folder here.
++	bool overwrite = settings->getBool("ScrapeOverWrite") && mParams.overWriteMedias;
++	auto addMedia = [&result, this, overwrite](MetaDataId id, const std::string& path)
 +	{
-+		if (path.empty() || !Utils::FileSystem::exists(path))
++		if (path.empty() || !Utils::FileSystem::exists(path) || mParams.game == nullptr)
 +			return;
 +
-+		std::string extension = Utils::FileSystem::getExtension(path);
-+		result.urls[id] = ScraperSearchItem("file://" + path, extension);
++		// keep what the game already has unless OVERWRITE MEDIAS is on
++		std::string existing = mParams.game->getMetadata(id);
++		if (!overwrite && !existing.empty() && Utils::FileSystem::exists(existing))
++		{
++			result.mdl.set(id, existing);
++			return;
++		}
++
++		std::string target = Scraper::getSaveAsPath(mParams.game, id, Utils::FileSystem::getExtension(path));
++		if (Utils::FileSystem::copyFile(path, target) && Utils::FileSystem::getFileSize(target) > 0)
++			result.mdl.set(id, target);
++		else
++			LOG(LogWarning) << "Skyscraper: could not copy " << path << " to " << target;
 +	};
 +
 +	std::string screenshot = childText(game, "image");      // Skyscraper screenshot
@@ -301,7 +326,7 @@
 \ No newline at end of file
 --- a/es-app/src/scrapers/SkyscraperScraper.h
 +++ b/es-app/src/scrapers/SkyscraperScraper.h
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +#pragma once
 +#ifndef ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H
 +#define ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H
@@ -347,6 +372,7 @@
 +
 +	std::shared_ptr<State> mState;
 +	std::string mOutDir;
++	ScraperSearchParams mParams;
 +};
 +
 +#endif // ES_APP_SCRAPERS_SKYSCRAPER_SCRAPER_H

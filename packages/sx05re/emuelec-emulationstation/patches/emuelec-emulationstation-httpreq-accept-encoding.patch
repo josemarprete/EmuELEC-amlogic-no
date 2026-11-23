@@ -1,0 +1,13 @@
+--- a/es-core/src/HttpReq.cpp	2026-11-23 14:47:56.856133294 -0300
++++ b/es-core/src/HttpReq.cpp	2026-11-23 14:47:56.875895530 -0300
+@@ -188,6 +188,10 @@
+ 		return;
+ 	}
+ 
++	// Accept compressed replies and let libcurl decode them. Some servers (ArcadeDB) send gzip even
++	// when it was not asked for, which EmulationStation could not parse.
++	curl_easy_setopt(mHandle, CURLOPT_ACCEPT_ENCODING, "");
++
+ 	// Ignore expired SSL certificates
+ 	curl_easy_setopt(mHandle, CURLOPT_SSL_VERIFYPEER, 0L);
+ 
