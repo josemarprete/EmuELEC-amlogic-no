@@ -82,19 +82,22 @@ scan_eeroms() {
   BOOL_EEROMS_EXIST=''  # ='yes' if EEROMS exist, ='' if not
   ROMS_PART_PATH=''  # The dev path for the EEROMS partition, shouldn't be empty if EEROMS_EXIST
   ROMS_PART_TOKEN=''  # What we should use to mount eeroms, shouldn't be empty if EEROMS_EXIST, default is LABEL=EEROMS 
-  # Get EEROMS filetype, vfat is default (considering capacity, it is most likely fat32)
+  # Get EEROMS filetype, exfat is default (the actual type found below always wins and fixes the file)
   if [ -e "${ROMS_PART_FS_CONFIG}" ]; then
     ROMS_PART_FS="$(cat "${ROMS_PART_FS_CONFIG}")"
     case "${ROMS_PART_FS}" in
       'ntfs'|'ext4'|'exfat'|'vfat')
         : # Do nothing
       ;;
-      *) # Always downgrade to vfat in case it's messed up
-        ROMS_PART_FS="vfat"
+      'fat32')
+        ROMS_PART_FS='vfat'
       ;;
-    esac 
+      *) # Fall back to the default in case it's messed up
+        ROMS_PART_FS='exfat'
+      ;;
+    esac
   else
-    ROMS_PART_FS='vfat'
+    ROMS_PART_FS='exfat'
   fi
   LINE_EEROMS="$(blkid | grep "LABEL=\"${ROMS_PART_LABEL}\"")" &>/dev/null
   if [ "${LINE_EEROMS}" ]; then

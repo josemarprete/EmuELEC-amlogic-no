@@ -718,29 +718,39 @@ mount_roms() {
     fi
     /usr/bin/busybox mkdir -p /storage/roms > /dev/null 2>&1
 
-    # Get EEROMS filetype
-    ROM_FS_TYPE="vfat"
+    # Get EEROMS filetype: exFAT unless /flash/ee_fstype says otherwise
+    ROM_FS_TYPE="exfat"
 
     if [ -e "/flash/ee_fstype" ]; then
       EE_FS_TYPE=$(cat "/flash/ee_fstype")
-      
+
       case $EE_FS_TYPE in
-        "ntfs"|"ext4"|"exfat")
+        "ntfs"|"ext4"|"exfat"|"vfat")
           ROM_FS_TYPE=${EE_FS_TYPE}
         ;;
-        *)
-          # Failsafe
+        "fat32")
           ROM_FS_TYPE="vfat"
         ;;
-      esac 
+        *)
+          # Failsafe: unknown value, use the default
+          ROM_FS_TYPE="exfat"
+        ;;
+      esac
     fi
-      
-    if [ "${ROM_FS_TYPE}" == "ntfs" ]; then 
+
+    if [ "${ROM_FS_TYPE}" == "ntfs" ]; then
       NTFSMOUNT=$(/sysroot/usr/sbin/blkid --label EEROMS)
       insmod /sysroot/usr/lib/kernel-overlays/base/lib/modules/$(uname -r)/kernel/fs/fuse/fuse.ko > /dev/null 2>&1
       LD_LIBRARY_PATH=/sysroot/usr/lib /sysroot/usr/bin/ntfs-3g ${NTFSMOUNT} /storage/roms > /dev/null 2>&1
     else
       mount -t ${ROM_FS_TYPE} "LABEL=EEROMS" /storage/roms > /dev/null 2>&1
+      # Older installs have a FAT32 EEROMS and no ee_fstype file: try the other FAT flavour too
+      if ! /usr/bin/busybox mountpoint -q /storage/roms ; then
+        case "${ROM_FS_TYPE}" in
+          "exfat") mount -t vfat "LABEL=EEROMS" /storage/roms > /dev/null 2>&1 ;;
+          "vfat") mount -t exfat "LABEL=EEROMS" /storage/roms > /dev/null 2>&1 ;;
+        esac
+      fi
     fi
 
     # If mounting roms partition was succesful, we bind mount the update folder to use the third partition

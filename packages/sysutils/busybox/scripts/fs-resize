@@ -85,14 +85,18 @@ if [ -e /storage/.please_resize_me ] ; then
     fi
     
     if [ "$ROMS_CREATE" ]; then
-      # EmueELEC Get EEROMS filetype
-      ROM_FS_TYPE="vfat"
-      PARTED_FS_TYPE="fat32"
+      # EmueELEC Get EEROMS filetype: exFAT unless /flash/ee_fstype asks for something else
+      ROM_FS_TYPE="exfat"
+      PARTED_FS_TYPE="ntfs"
 
       if [ -e "/flash/ee_fstype" ]; then
         EE_FS_TYPE=$(cat "/flash/ee_fstype")
-        
+
         case $EE_FS_TYPE in
+        "vfat"|"fat32")
+            ROM_FS_TYPE="vfat"
+            PARTED_FS_TYPE="fat32"
+        ;;
         "ntfs")
             ROM_FS_TYPE="ntfs"
             PARTED_FS_TYPE="ntfs"
@@ -111,11 +115,11 @@ if [ -e /storage/.please_resize_me ] ; then
             STORAGE_END='100%'
         ;;
         *)
-            # Failsafe
-            ROM_FS_TYPE="vfat"
-            PARTED_FS_TYPE="fat32"
+            # Failsafe: unknown value, use the default
+            ROM_FS_TYPE="exfat"
+            PARTED_FS_TYPE="ntfs"
         ;;
-        esac    
+        esac
         
       fi
     fi
@@ -139,7 +143,10 @@ if [ -e /storage/.please_resize_me ] ; then
         *)
         StartProgress spinner "Formatting EEROMS partition as FAT32..." "mkfs.vfat -n EEROMS ${ROMS_PART_NAME} &>/dev/null"
         ;;
-      esac   
+      esac
+      # Record the filesystem that was used, so the next boots mount it directly
+      mount -o rw,remount /flash
+      echo "${ROM_FS_TYPE}" > /flash/ee_fstype
     elif [ "$ROMS_OMIT_MANUAL" ]; then
       echo 'WARNING: EEROMS partition is omitted manually even your drive size is >=8GB, YOU KNOW WHAT YOU ARE DOING'
       mount -o rw,remount /flash
