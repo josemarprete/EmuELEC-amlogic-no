@@ -1,0 +1,96 @@
+# EmuELEC fork for Amlogic-no (S905Y4 / S905W2)
+
+This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to the EmuELEC team. Open an issue on this fork instead.
+
+- Branch: `amlogic-no-s905y4`, based on the upstream `dev` branch.
+- Target: `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64`. This covers the Amlogic S4 family. It has been tested on two TV boxes: one with an S905Y4 and a MediaTek MT7663 Wi-Fi/Bluetooth chip, and one with an S905W2 and an Amlogic W1 Wi-Fi/Bluetooth chip.
+- Every change is listed, with the reason for it, in [AMLOGIC-NO-S905Y4-CHANGES.md](AMLOGIC-NO-S905Y4-CHANGES.md).
+
+## What is different from upstream
+
+### Emulators
+- **Standalone PPSSPP:** fixed the black screen with audio on Mali GPUs. The window is now always drawn opaque.
+- **Libretro PPSSPP core:** now built for this device.
+- **Standalone emulators as default:** PSP and 13 other systems use the standalone emulator by default. The libretro cores are still selectable.
+- **OpenBOR and OpenBORff:** fixed the black screen with audio. Both now draw opaque frames, draw the brightness overlay only when brightness is changed, and always use the SDL (OpenGL ES 2) renderer instead of desktop OpenGL, which Mali does not have.
+
+### EmulationStation
+- **Skyscraper scraper:** added to the scraper menu, with the same choice of media as ScreenScraper. It uses your ScreenScraper account, and media is copied straight into the game's `images` and `videos` folders.
+- **FinalBurn Neo with Skyscraper:** now supported (the system is named `fbn`). About 50 more systems are mapped to Skyscraper platforms.
+- **ArcadeDB scraper:** works again. The server always sends gzip-compressed replies, and the downloader now decompresses them.
+- **Emulator selection:** shows `AUTO (name)`, so you can see which emulator "automatic" uses.
+
+### Hardware
+- **MT7663 Wi-Fi and Bluetooth (S905Y4 box):**
+  - the firmware is included;
+  - Bluetooth uses the standard `btmtksdio` driver, and the vendor `bt_mt7668` driver is blocked because it hangs the boot;
+  - a boot service reloads the Wi-Fi driver if its first firmware load fails.
+- **Front display and IR remote:** their scripts are now executable, so both start at boot.
+
+### System
+- **EEROMS (ROM) partition:** formatted as exFAT by default on first boot. `/flash/ee_fstype` still selects `vfat`/`fat32`, `ntfs`, `ext4`, `exfat` or `no`.
+
+## Building
+
+Build on Debian/Ubuntu (Ubuntu 22.04 in WSL2 works). Install the prerequisites listed in the main [README](../README.md), then:
+
+```bash
+git clone <this fork's URL> EmuELEC
+cd EmuELEC
+git checkout amlogic-no-s905y4
+PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
+```
+
+The images are written to `target/`. One build produces several variants (`Generic`, `Alta`, `Khadas_VIM1S`, `Khadas_VIM4`, `Odroid_C4`, `Odroid_N2`, `Radxa_Zero`, `Radxa_Zero2`, `Solitude`). For TV boxes, use the `Generic` image.
+
+A full build from scratch takes several hours and needs a lot of disk space: plan for about 200 GB free. Later builds are much faster because of ccache.
+
+### ScreenScraper (optional)
+The built-in ScreenScraper scraper needs a ScreenScraper developer ID, and this fork does not include one. If you have your own, put it in `packages/sx05re/emuelec-emulationstation/api_keys.txt`, which git ignores, before building. Without a developer ID, use the Skyscraper scraper with your normal ScreenScraper account.
+
+## Flashing and first boot
+
+1. Write the `Generic` image to an SD card or USB drive with balenaEtcher or a similar tool. Use a card of 8 GB or more if you want a separate ROM partition.
+2. On first boot the system resizes itself and creates the `EEROMS` partition, formatted as exFAT. To get a different filesystem, create `/flash/ee_fstype` (on the `EMUELEC` boot partition) before the first boot, containing one of these values: `vfat`, `fat32`, `ntfs`, `ext4`, `exfat`, or `no` for no ROM partition.
+3. If the box does not boot, check the device tree. For S4 boxes the image uses `s4_s905y4_2g.dtb` or `s4_s905y4_4g.dtb`; pick the one that matches your box's RAM.
+
+The default SSH login is `root` / `emuelec`. Change it if the box is reachable from outside your home network.
+
+## Known issues
+
+- **5 GHz Wi-Fi on the MT7663 (S905Y4 box):** the box never gets a reply to its connection attempts, on two different networks tested. 2.4 GHz works. Probably related: the Wi-Fi regulatory database is loaded before the firmware files are available, so the country code cannot be set.
+- **MT7663 Wi-Fi at boot:** the first firmware load fails with "Failed to get patch semaphore". The `mt7663-wifi-fix` service works around it by reloading the driver about 30 seconds after boot.
+- **Amlogic W1 Bluetooth (S905W2 box):** it does not work. The firmware loads and the chip answers basic commands, but it stops responding when asked to scan or become discoverable. Bluetooth also does not work on that box under Android, so it may be a hardware limitation. Use a USB Bluetooth dongle known to work on Linux instead.
+- **Older OpenBOR games:** OpenBOR v4 removed some script constants that older games use (for example `PLAYER_MIN_Z`, which Bad Schoolgirls needs). Set those games to the `OpenBORff` core (v3, build 6330) in the game's options.
+- **Colours:** a green tint seen on one TV turned out to be caused by the TV's own settings, not by the image.
+
+## Keeping up with upstream
+
+```bash
+git remote add upstream https://github.com/EmuELEC/EmuELEC.git
+git fetch upstream
+git rebase upstream/dev        # or: git merge upstream/dev
+```
+
+The fork's changes are small, separate commits, so conflicts should stay limited. After updating, rebuild the packages whose patches changed, or simply build the full image.
+
+## Publishing checklist
+
+Before pushing this fork to GitHub:
+
+- Create the fork on GitHub, then add it as a remote: `git remote add fork <url>`.
+- Push the branch: `git push fork amlogic-no-s905y4`.
+- Make sure `packages/sx05re/emuelec-emulationstation/api_keys.txt` is not committed. It is in `.gitignore`.
+- Do not upload ROMs, BIOS files or anything else you do not have the right to distribute.
+- If you publish images, follow the license and branding terms in the main [README](../README.md):
+  - credit EmuELEC and link to the upstream repository;
+  - keep the images free and open;
+  - never sell them, or bundle them with hardware or ROMs.
+
+## Credits
+
+All credit for EmuELEC goes to the EmuELEC team and the upstream projects it builds on: CoreELEC, LibreELEC, Lakka, Batocera, Skyscraper, PPSSPP, OpenBOR and many others. This fork only adds device fixes on top of their work.
+
+## License
+
+Same as upstream: GPLv2 (and GPLv2-or-later for EmuELEC's own files), plus the non-commercial restrictions and branding terms described in the main [README](../README.md). Patches to upstream projects keep their project's license.

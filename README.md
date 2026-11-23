@@ -1,5 +1,12 @@
 # EmuELEC  
 Retro emulation for Amlogic devices.
+
+> **About this fork**
+>
+> This is an unofficial fork of EmuELEC (branch `amlogic-no-s905y4`, based on the upstream `dev` branch). It is not affiliated with or supported by the EmuELEC team.
+> It targets the `Amlogic-no` device (Amlogic S4 family, tested on S905Y4 and S905W2 TV boxes) and adds fixes for PPSSPP and OpenBOR black screens, MT7663 Wi-Fi/Bluetooth, a Skyscraper scraper, scraper fixes and an exFAT ROM partition by default.
+> See [documentation/FORK.md](documentation/FORK.md) for what is different, how to build and flash it, and known issues.
+> For the official project, releases and support, go to [EmuELEC/EmuELEC](https://github.com/EmuELEC/EmuELEC).
 Based on  [CoreELEC](https://github.com/CoreELEC/CoreELEC) and [Lakka](https://github.com/libretro/Lakka-LibreELEC) with tidbits from [Batocera](https://github.com/batocera-linux/batocera.linux). I just combine them with [Batocera-Emulationstation](https://github.com/batocera-linux/batocera-emulationstation) and some standalone emulators ([Advancemame](https://github.com/amadvance/advancemame), [PPSSPP](https://github.com/hrydgard/ppsspp), [Reicast](https://github.com/reicast/reicast-emulator), [Amiberry](https://github.com/midwan/amiberry) and others). 
 
 ---
