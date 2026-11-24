@@ -1,0 +1,59 @@
+ScreenScraper: support a scrambled developer login.
+package.mk turns -DSCREENSCRAPER_DEV_LOGIN=... from api_keys.txt into XOR-ed bytes
+(SCREENSCRAPER_DEV_LOGIN_XOR / _KEY); the login is decoded at run time instead of
+being stored as a plain string in the binary.
+
+--- a/CMakeLists.txt	2026-11-24 15:38:10.691705319 -0300
++++ b/CMakeLists.txt	2026-11-24 15:38:10.718400874 -0300
+@@ -254,6 +254,14 @@
+     add_definitions(-DSCREENSCRAPER_DEV_LOGIN="${SCREENSCRAPER_DEV_LOGIN}")
+ endif()
+ 
++# Scrambled developer login (see package.mk): stored as XOR-ed bytes, decoded at run time,
++# so it does not appear as plain text in the binary.
++if(DEFINED SCREENSCRAPER_DEV_LOGIN_XOR)
++    add_definitions(-DSCREENSCRAPER_DEV_LOGIN_XOR=${SCREENSCRAPER_DEV_LOGIN_XOR})
++    add_definitions(-DSCREENSCRAPER_DEV_LOGIN_KEY=${SCREENSCRAPER_DEV_LOGIN_KEY})
++    add_definitions(-DSCREENSCRAPER_DEV_LOGIN=SCREENSCRAPER_DEV_LOGIN_DECODED)
++endif()
++
+ if(DEFINED GAMESDB_APIKEY)
+     add_definitions(-DGAMESDB_APIKEY="${GAMESDB_APIKEY}")
+ endif()
+--- a/es-app/src/scrapers/ScreenScraper.h	2026-11-24 15:38:10.693661686 -0300
++++ b/es-app/src/scrapers/ScreenScraper.h	2026-11-24 15:38:10.719147945 -0300
+@@ -6,6 +6,13 @@
+ #include "scrapers/Scraper.h"
+ #include "EmulationStation.h"
+ 
++#if defined(SCREENSCRAPER_DEV_LOGIN_XOR)
++#include <string>
++// Returns the ScreenScraper developer login, stored scrambled in the binary
++std::string screenscraperDevLogin();
++#define SCREENSCRAPER_DEV_LOGIN_DECODED screenscraperDevLogin()
++#endif
++
+ #if defined(SCREENSCRAPER_DEV_LOGIN)
+ 
+ #define VERSIONED_SOFT_NAME std::string(SCREENSCRAPER_SOFTNAME) + " " + static_cast<std::string>(PROGRAM_VERSION_STRING)
+--- a/es-app/src/scrapers/ScreenScraper.cpp	2026-11-24 15:38:10.693742915 -0300
++++ b/es-app/src/scrapers/ScreenScraper.cpp	2026-11-24 15:38:10.719459471 -0300
+@@ -23,6 +23,18 @@
+ 
+ using namespace PlatformIds;
+ 
++#if defined(SCREENSCRAPER_DEV_LOGIN_XOR)
++std::string screenscraperDevLogin()
++{
++	static const unsigned char enc[] = { SCREENSCRAPER_DEV_LOGIN_XOR };
++	std::string login;
++	login.reserve(sizeof(enc));
++	for (size_t i = 0; i < sizeof(enc); i++)
++		login += (char)(enc[i] ^ (unsigned char)(SCREENSCRAPER_DEV_LOGIN_KEY + i * 31));
++	return login;
++}
++#endif
++
+ #if defined(SCREENSCRAPER_DEV_LOGIN)
+ 
+ /**

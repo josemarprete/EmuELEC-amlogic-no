@@ -42,10 +42,31 @@ PKG_CMAKE_OPTS_TARGET=" -DENABLE_EMUELEC=1 -DDISABLE_KODI=1 -DENABLE_FILEMANAGER
 # -DCHEEVOS_DEV_LOGIN=z=<yourusername>&y=<yourapikey>
 # and it should be placed next to this file
 
+# The ScreenScraper developer login is not passed as plain text: it is XOR-ed with a random
+# key here and decoded at run time (see emuelec-emulationstation-screenscraper-scrambled-login.patch),
+# so it does not show up as a readable string in the binary or in the build log.
+# This only makes casual extraction harder; it is not real protection.
 if [ -f ${PKG_DIR}/api_keys.txt ]; then
 while IFS="" read -r p || [ -n "${p}" ]
 do
-  PKG_CMAKE_OPTS_TARGET+=" ${p}"
+  p="${p%$'\r'}"
+  [ -z "${p}" ] && continue
+  case "${p}" in
+    -DSCREENSCRAPER_DEV_LOGIN=*)
+      SS_LOGIN="${p#-DSCREENSCRAPER_DEV_LOGIN=}"
+      SS_KEY=$(( RANDOM % 256 ))
+      SS_BYTES=""
+      for (( i=0; i<${#SS_LOGIN}; i++ )); do
+        c=$(printf '%d' "'${SS_LOGIN:${i}:1}")
+        SS_BYTES+="$(printf '0x%02x' $(( c ^ ((SS_KEY + i * 31) & 255) ))),"
+      done
+      PKG_CMAKE_OPTS_TARGET+=" -DSCREENSCRAPER_DEV_LOGIN_XOR=${SS_BYTES%,} -DSCREENSCRAPER_DEV_LOGIN_KEY=${SS_KEY}"
+      unset SS_LOGIN SS_KEY SS_BYTES c
+    ;;
+    *)
+      PKG_CMAKE_OPTS_TARGET+=" ${p}"
+    ;;
+  esac
 done < ${PKG_DIR}/api_keys.txt
 fi
 
