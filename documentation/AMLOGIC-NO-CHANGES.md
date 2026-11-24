@@ -45,3 +45,12 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 
 ## K. EEROMS partition defaults to exFAT
 19. `packages/sysutils/busybox/scripts/fs-resize`, `packages/sysutils/busybox/scripts/init`, `packages/sx05re/emuelec/bin/mount_romfs.sh` - On first boot the EEROMS partition is now formatted as exFAT instead of FAT32 when `/flash/ee_fstype` is missing. Writing `vfat` (or `fat32`), `ntfs`, `ext4`, `exfat` or `no` to `/flash/ee_fstype` before the first boot still picks the filesystem as before; an unknown value falls back to exFAT. After formatting, the filesystem used is written to `/flash/ee_fstype`. The early boot mount tries the other FAT flavour if the first attempt fails, so older installs with a FAT32 EEROMS and no `ee_fstype` file still mount; `mount_romfs.sh` keeps correcting the file to the real filesystem.
+
+## L. Boot script permissions
+20. `packages/sysutils/busybox/scripts/fs-resize`, `.../busybox/scripts/init`, `packages/sx05re/emuelec/bin/mount_romfs.sh` - these files had lost their executable bit in the exFAT change. `fs-resize` is copied into the image as it is, so the first-boot resize service could not run it and the first boot hung at the logo. The executable bit is restored.
+
+## M. ScreenScraper with your own developer login
+21. `packages/sx05re/emuelec-emulationstation/package.mk` and `.../patches/emuelec-emulationstation-screenscraper-scrambled-login.patch` (new) - if `api_keys.txt` (git-ignored, never committed) contains `-DSCREENSCRAPER_DEV_LOGIN=devid=...&devpassword=...`, the login is passed to the build as XOR-ed bytes with a random key and decoded only when ScreenScraper is called. It does not appear as readable text in the program or in the build log. This only makes casual extraction harder. Users still enter their own ScreenScraper account in the scraper settings, as in the official build.
+
+## N. DraStic installer keeps the other NDS emulators
+22. `packages/sx05re/emuelec/bin/scripts/setup/install_drastic.sh` - the installer deleted the whole `nds` system from `es_systems.cfg` and re-created it without an emulator list, so melonDS and DeSmuME disappeared. It now adds DraStic as an extra emulator (the default) and keeps the libretro cores, restoring them on installs the old script had already stripped.

@@ -27,6 +27,10 @@ This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It 
   - a boot service reloads the Wi-Fi driver if its first firmware load fails.
 - **Front display and IR remote:** their scripts are now executable, so both start at boot.
 
+### Scrapers and installers
+- **Built-in ScreenScraper scraper:** can be built with your own ScreenScraper developer login, kept out of the source in the git-ignored `api_keys.txt`. The login is stored scrambled in the program. Users sign in with their own ScreenScraper account, as in the official build.
+- **DraStic installer:** adds DraStic as the default NDS emulator but keeps melonDS and DeSmuME selectable.
+
 ### System
 - **EEROMS (ROM) partition:** formatted as exFAT by default on first boot. `/flash/ee_fstype` still selects `vfat`/`fat32`, `ntfs`, `ext4`, `exfat` or `no`.
 
@@ -46,7 +50,13 @@ The images are written to `target/`. One build produces several variants (`Gener
 A full build from scratch takes several hours and needs a lot of disk space: plan for about 200 GB free. Later builds are much faster because of ccache.
 
 ### ScreenScraper (optional)
-The built-in ScreenScraper scraper needs a ScreenScraper developer ID, and this fork does not include one. If you have your own, put it in `packages/sx05re/emuelec-emulationstation/api_keys.txt`, which git ignores, before building. Without a developer ID, use the Skyscraper scraper with your normal ScreenScraper account.
+The built-in ScreenScraper scraper needs a ScreenScraper developer login, and this fork does not include one. If you have your own, create `packages/sx05re/emuelec-emulationstation/api_keys.txt` (git ignores it) with one line and no spaces, using the **Dev Username** and **Password** from your ScreenScraper developer page:
+
+```
+-DSCREENSCRAPER_DEV_LOGIN=devid=<Dev Username>&devpassword=<Password>
+```
+
+The build stores the login scrambled in the program, so it is not readable as plain text, but anyone who takes the program apart can still recover it. Before releasing images built this way, check that ScreenScraper allows your developer access in distributed software. Without a developer login, use the Skyscraper scraper with your normal ScreenScraper account.
 
 ## Flashing and first boot
 
