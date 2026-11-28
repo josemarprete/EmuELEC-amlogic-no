@@ -1562,7 +1562,8 @@
           "name": "libretro",
           "cores": [
             {
-              "name": "freeintv"
+              "name": "freeintv",
+              "default": true
             }
           ]
         },
@@ -1570,8 +1571,7 @@
           "name": "jzintv",
           "cores": [
             {
-              "name": "jzintv",
-              "default": true
+              "name": "jzintv"
             }
           ]
         }
@@ -5274,7 +5274,8 @@
 				"name": "libretro",
 				"cores": [
 					{
-						"name": "mame"
+						"name": "mame",
+						"default": true
 					}
 				]
 			},
@@ -5282,8 +5283,7 @@
 				"name": "ti99sim",
 				"cores": [
 					{
-						"name": "ti99sim",
-						"default": true
+						"name": "ti99sim"
 					}
 				]
 			}
@@ -5310,7 +5310,8 @@
 			"name": "libretro",
 			"cores": [
 				{
-					"name": "mame"
+					"name": "mame",
+					"default": true
 				}
 			]
 		},
@@ -5318,8 +5319,7 @@
 			"name": "mvem",
 			"cores": [
 				{
-					"name": "mvem",
-					"default": true
+					"name": "mvem"
 				}
 			]
 		}

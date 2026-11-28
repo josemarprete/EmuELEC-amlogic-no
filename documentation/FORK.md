@@ -11,7 +11,7 @@ This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It 
 ### Emulators
 - **Standalone PPSSPP:** fixed the black screen with audio on Mali GPUs. The window is now always drawn opaque.
 - **Libretro PPSSPP core:** now built for this device.
-- **Default emulators:** standalone emulators are the default for PSP (PPSSPP), PSX (DuckStation), Dreamcast, NAOMI and Atomiswave (Flycast) and several other systems. FinalBurn Neo and Neo Geo default to the libretro FB Alpha 2012 core, and N64 to the libretro Mupen64Plus 32-bit core. Every other emulator stays selectable.
+- **Default emulators:** standalone emulators are the default for PSP (PPSSPP), PSX (DuckStation), Dreamcast, NAOMI and Atomiswave (Flycast). FinalBurn Neo and Neo Geo default to the libretro FB Alpha 2012 core, N64 to the libretro Mupen64Plus 32-bit core, Intellivision to FreeIntv, and MVEM and TI-99 to the libretro MAME core. Every other emulator stays selectable.
 - **OpenBOR and OpenBORff:** fixed the black screen with audio. Both now draw opaque frames, draw the brightness overlay only when brightness is changed, and always use the SDL (OpenGL ES 2) renderer instead of desktop OpenGL, which Mali does not have.
 
 ### EmulationStation
