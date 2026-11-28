@@ -1312,7 +1312,8 @@
               "name": "mame2003_plus"
             },
             {
-              "name": "fbalpha2012"
+              "name": "fbalpha2012",
+              "default": true
             }
           ]
         },
@@ -1320,8 +1321,7 @@
           "name": "FBNEOSA",
           "cores": [
             {
-              "name": "FbneoSA",
-              "default": true
+              "name": "FbneoSA"
             }
           ]
         }
@@ -1919,7 +1919,8 @@
               "name": "mupen64plus_next_alt"
             },
             {
-              "name": "mupen64plus_32b"
+              "name": "mupen64plus_32b",
+              "default": true
             },
             {
               "name": "parallel_n64_32b"
@@ -1930,8 +1931,7 @@
           "name": "mupen64plussa",
           "cores": [
             {
-              "name": "rice",
-              "default": true
+              "name": "rice"
             },
             {
               "name": "glide64mk2"
@@ -2895,7 +2895,8 @@
               "name": "mame2003_plus"
             },
             {
-              "name": "fbalpha2012"
+              "name": "fbalpha2012",
+              "default": true
             },
             {
               "name": "geolith"
@@ -2906,8 +2907,7 @@
           "name": "FBNEOSA",
           "cores": [
             {
-              "name": "FbneoSA",
-              "default": true
+              "name": "FbneoSA"
             }
           ]
         }
