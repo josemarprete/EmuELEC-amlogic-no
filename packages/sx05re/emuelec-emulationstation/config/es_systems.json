@@ -153,8 +153,7 @@
           "name": "AdvanceMame",
           "cores": [
             {
-              "name": "AdvanceMame",
-              "default": true
+              "name": "AdvanceMame"
             }
           ]
         },
@@ -174,7 +173,8 @@
               "name": "fbalpha2012"
             },
             {
-              "name": "mame"
+              "name": "mame",
+              "default": true
             }
           ]
         },
