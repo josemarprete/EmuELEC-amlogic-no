@@ -25,6 +25,7 @@ This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It 
   - the firmware is included;
   - Bluetooth uses the standard `btmtksdio` driver, and the vendor `bt_mt7668` driver is blocked because it hangs the boot;
   - a boot service reloads the Wi-Fi driver if its first firmware load fails.
+- **Realtek SDIO Wi-Fi on G12A boxes (S905X2/S905Y2):** the rtw88 driver is not loaded on these chips, because it hangs the kernel and makes the box reboot at the logo. Ethernet works.
 - **Front display and IR remote:** their scripts are now executable, so both start at boot.
 
 ### Scrapers and installers
@@ -67,6 +68,8 @@ The build stores the login scrambled in the program, so it is not readable as pl
 The default SSH login is `root` / `emuelec`. Change it if the box is reachable from outside your home network.
 
 ## Known issues
+
+- **Wi-Fi on S905X2/S905Y2 boxes with a Realtek SDIO chip** (for example RTL8821CS) is off: the rtw88 driver hangs these boards, so it is blocked on G12A. Use Ethernet or a USB Wi-Fi adapter.
 
 - **5 GHz Wi-Fi on the MT7663 (S905Y4 box):** the box never gets a reply to its connection attempts, on two different networks tested. 2.4 GHz works. Probably related: the Wi-Fi regulatory database is loaded before the firmware files are available, so the country code cannot be set.
 - **MT7663 Wi-Fi at boot:** the first firmware load fails with "Failed to get patch semaphore". The `mt7663-wifi-fix` service works around it by reloading the driver about 30 seconds after boot.

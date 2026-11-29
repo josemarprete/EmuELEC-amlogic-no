@@ -57,3 +57,9 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 
 ## O. Some defaults back to libretro
 23. `packages/sx05re/emuelec-emulationstation/config/es_systems.json` - after testing, seven systems went to to a libretro core as the default: FinalBurn Neo (`fbn`) and Neo Geo use `fbalpha2012`, N64 uses `mupen64plus_32b`, Intellivision uses `freeintv`, MVEM and TI-99 use `mame` (their upstream defaults), and MAME uses the libretro `mame` core instead of AdvanceMAME. PSP, PSX, Dreamcast, NAOMI and Atomiswave keep their standalone emulators as the default. The standalone emulators stay selectable.
+
+## P. Realtek SDIO Wi-Fi on G12A (S905X2 / S905Y2)
+24. `projects/Amlogic-ce/devices/Amlogic-no/filesystem/usr/lib/modprobe.d/rtw88-sdio-g12a.conf` (new) - on an S905X2 box (KM9PRO, RTL8821CS Wi-Fi, SDIO 024c:c821) the rtw88 SDIO driver hangs while powering the chip on: the SDIO write never completes, the watchdog panics the kernel and the box reboots about 50 s after boot, showing only the logo. The rule keeps the rtw88 SDIO drivers (`rtw_sdio`, `rtw_8821cs`, `rtw_8822cs`, `rtw_8822bs`, `rtw_8723cs`, `rtw_8723ds`) from loading on G12A chips only; other chips keep them. Ethernet works; Wi-Fi on those boxes stays off (it does not work under NextOS's newer kernel on the same box either).
+
+## Q. Front display and IR remote scripts really executable now
+25. The `openvfd-start` and `remote-config` scripts were marked executable in the source earlier (item 14), but their packages were never rebuilt, so the images still had them without the executable bit ("Permission denied" at boot). Those packages are rebuilt for the next images.
