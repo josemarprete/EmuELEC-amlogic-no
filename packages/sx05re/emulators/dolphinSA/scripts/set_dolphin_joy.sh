@@ -132,6 +132,78 @@ add_or_increment_id() {
     fi
 }
 
+# Dolphin's evdev backend does not number inputs like SDL (which produced the
+# ES mapping): it counts every key code the device reports (keyboard keys such
+# as volume/power included) in code order, and exposes hats as axes. Build the
+# translation from the device's own capabilities.
+# Prints the bit numbers set in a sysfs capability bitmap (highest word first).
+dol_cap_codes() {
+  [[ -r "${1}" ]] || return
+  local words=($(cat "${1}"))
+  local n=${#words[@]} i b w
+  for (( i = n - 1; i >= 0; i-- )); do
+    w=$(( 16#${words[${i}]} ))
+    for (( b = 0; b < 64; b++ )); do
+      (( (w >> b) & 1 )) && echo $(( (n - 1 - i) * 64 + b ))
+    done
+  done
+}
+
+# ${1} = jsN
+dol_build_maps() {
+  local CAP="/sys/class/input/${1}/device/capabilities"
+  local c i hi=() lo=()
+  DOL_SDL_BTN=()
+  DOL_SDL_AXIS=()
+  DOL_BTN_IDX=()
+  DOL_AXIS_IDX=()
+  i=0
+  for c in $(dol_cap_codes "${CAP}/key"); do
+    DOL_BTN_IDX[${c}]=${i}
+    i=$(( i + 1 ))
+    # SDL numbers BTN_JOYSTICK (0x120) and above first, then the lower codes.
+    if (( c >= 288 )); then hi+=(${c}); else lo+=(${c}); fi
+  done
+  DOL_SDL_BTN=("${hi[@]}" "${lo[@]}")
+  i=0
+  for c in $(dol_cap_codes "${CAP}/abs"); do
+    (( c >= 40 )) && continue   # Dolphin ignores ABS_MISC and above
+    DOL_AXIS_IDX[${c}]=${i}
+    i=$(( i + 1 ))
+    (( c >= 16 && c <= 23 )) || DOL_SDL_AXIS+=(${c})   # SDL keeps hats apart
+  done
+  DOL_MAPS_OK=0
+  [[ ${#DOL_SDL_BTN[@]} -gt 0 ]] && DOL_MAPS_OK=1
+}
+
+# ${1} = SDL button number -> Dolphin "Button N"
+dol_btn() {
+  local code=${DOL_SDL_BTN[${1}]}
+  [[ -n "${code}" ]] && echo "Button ${DOL_BTN_IDX[${code}]}"
+}
+
+# ${1} = SDL axis number -> Dolphin "Axis N" (caller adds the direction)
+dol_axis() {
+  local code=${DOL_SDL_AXIS[${1}]}
+  [[ -n "${code}" ]] && echo "Axis ${DOL_AXIS_IDX[${code}]}"
+}
+
+# ${1} = SDL hat "0.1" (up) / "0.4" (down) / "0.8" (left) / "0.2" (right)
+dol_hat() {
+  local h=${1%%.*} m=${1#*.} code sign
+  case ${m} in
+    1) code=$(( 17 + 2 * h )); sign="-" ;;
+    4) code=$(( 17 + 2 * h )); sign="+" ;;
+    8) code=$(( 16 + 2 * h )); sign="-" ;;
+    2) code=$(( 16 + 2 * h )); sign="+" ;;
+  esac
+  [[ -n "${code}" && -n "${DOL_AXIS_IDX[${code}]}" ]] && echo "Axis ${DOL_AXIS_IDX[${code}]}${sign}"
+}
+
+declare -a DOL_SDL_BTN DOL_SDL_AXIS
+declare -A DOL_BTN_IDX DOL_AXIS_IDX
+DOL_MAPS_OK=0
+
 # Cleans all the inputs for the gamepad with name ${GAMEPAD} and player ${1}
 clean_pad() {
 
@@ -163,6 +235,8 @@ set_pad() {
 
   local GC_MAP=$(echo ${GC_CONFIG} | cut -d',' -f3-)
 
+  dol_build_maps "${2}"
+
   echo "[GCPad${1}]" >> ${CONFIG}
 
   add_or_increment_id "${JOY_NAME}"
@@ -181,9 +255,19 @@ set_pad() {
       local REC=${GC_ARRAY[${index}]}
       local BUTTON_INDEX=$(echo ${REC} | cut -d ":" -f 1)
       local TVAL=$(echo ${REC} | cut -d ":" -f 2)
+      TVAL=${TVAL#[+-]}
+      TVAL=${TVAL%\~}
       local BUTTON_VAL=${TVAL:1}
       local BTN_TYPE=${TVAL:0:1}
       local VAL="${GC_DOLPHIN_VALUES[${TVAL}]}"
+      local AXIS="Axis ${BUTTON_VAL}"
+      if [[ "${DOL_MAPS_OK}" == "1" ]]; then
+        case ${BTN_TYPE} in
+          b) VAL=$(dol_btn "${BUTTON_VAL}") ;;
+          h) VAL=$(dol_hat "${BUTTON_VAL}") ;;
+          a) AXIS=$(dol_axis "${BUTTON_VAL}"); [[ -z "${AXIS}" ]] && continue ;;
+        esac
+      fi
 
       # CREATE BUTTON MAPS (inlcuding hats).
       local GC_INDEX="${GC_DOLPHIN_BUTTONS[${BUTTON_INDEX}]}"
@@ -192,7 +276,7 @@ set_pad() {
           [[ ! -z "${VAL}" ]] && echo "${GC_INDEX} = \`${VAL}\`" >> ${CONFIG_TMP}
         fi
         if [[ "${BTN_TYPE}" == "a" ]]; then
-          echo "${GC_INDEX} = \`Axis ${BUTTON_VAL}+\`" >> ${CONFIG_TMP}
+          echo "${GC_INDEX} = \`${AXIS}-+\`" >> ${CONFIG_TMP}
         fi
       fi
 
@@ -203,7 +287,7 @@ set_pad() {
           [[ ! -z "${VAL}" ]] && echo "Classic/${WII_INDEX} = \`${VAL}\`" >> ${WII_CONFIG_TMP}
         fi
         if [[ "${BTN_TYPE}" == "a" ]]; then
-          echo "Classic/${WII_INDEX} = \`Axis ${BUTTON_VAL}-+\`" >> ${WII_CONFIG_TMP}
+          echo "Classic/${WII_INDEX} = \`${AXIS}-+\`" >> ${WII_CONFIG_TMP}
         fi
       fi
 
@@ -211,9 +295,9 @@ set_pad() {
       case ${BUTTON_INDEX} in
         leftx|lefty|rightx|righty)
           GC_INDEX="${GC_DOLPHIN_STICKS[${BUTTON_INDEX},0]}"
-          echo "${GC_INDEX} = \`Axis ${BUTTON_VAL}-\`" >> ${CONFIG_TMP}
+          echo "${GC_INDEX} = \`${AXIS}-\`" >> ${CONFIG_TMP}
           GC_INDEX="${GC_DOLPHIN_STICKS[${BUTTON_INDEX},1]}"
-          echo "${GC_INDEX} = \`Axis ${BUTTON_VAL}+\`" >> ${CONFIG_TMP}
+          echo "${GC_INDEX} = \`${AXIS}+\`" >> ${CONFIG_TMP}
           ;;
       esac
 
@@ -221,9 +305,9 @@ set_pad() {
       case ${BUTTON_INDEX} in
         leftx|lefty|rightx|righty)
           WII_INDEX="${WII_DOLPHIN_STICKS[${BUTTON_INDEX},0]}"
-          echo "Classic/${WII_INDEX} = \`Axis ${BUTTON_VAL}-\`" >> ${WII_CONFIG_TMP}
+          echo "Classic/${WII_INDEX} = \`${AXIS}-\`" >> ${WII_CONFIG_TMP}
           WII_INDEX="${WII_DOLPHIN_STICKS[${BUTTON_INDEX},1]}"
-          echo "Classic/${WII_INDEX} = \`Axis ${BUTTON_VAL}+\`" >> ${WII_CONFIG_TMP}
+          echo "Classic/${WII_INDEX} = \`${AXIS}+\`" >> ${WII_CONFIG_TMP}
           ;;
       esac
   done
@@ -249,13 +333,13 @@ set_pad() {
 
   RUMBLE=$(get_ee_setting ee_rumble_strength)
   [[ -z "${RUMBLE}" ]] && RUMBLE=0
-  echo "Rumble/Motor = `Strong`|`Weak`" >> ${CONFIG}
+  echo 'Rumble/Motor = `Strong`|`Weak`' >> ${CONFIG}
   echo "Rumble/Motor/Range = ${RUMBLE}" >> ${CONFIG}
 
   rm "${CONFIG_TMP}"
 
   cat "${WII_CONFIG_TMP}" | sort >> ${WII_CONFIG}
-  echo "Rumble/Motor = `Strong`|`Weak`" >> ${WII_CONFIG}
+  echo 'Rumble/Motor = `Strong`|`Weak`' >> ${WII_CONFIG}
   echo "Rumble/Motor/Range = ${RUMBLE}" >> ${WII_CONFIG}
 
   rm "${WII_CONFIG_TMP}"
