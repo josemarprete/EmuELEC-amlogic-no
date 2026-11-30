@@ -66,3 +66,6 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 
 ## R. Dolphin (standalone) controllers fully mapped
 26. `packages/sx05re/emulators/dolphinSA/scripts/set_dolphin_joy.sh` - when "Dolphin auto gamepad" is on, the script turns the EmulationStation controller setup into Dolphin's GCPadNew.ini / WiimoteNew.ini. It used SDL numbering, but the Dolphin build (2409, evdev input) numbers things differently, so controllers only partly worked: the D-pad was written as `Hat 0 N/S/E/W`, which Dolphin does not have (it sees the D-pad as two axes), and on pads that also report keyboard keys (a USB Zikway pad reports volume and power keys) every button was off by those extra keys. The script now reads each controller's capabilities from `/sys/class/input/jsN/device/capabilities` and writes the button and axis numbers Dolphin really uses. Triggers use their full travel (`Axis N-+`), and the rumble line is written correctly (it used to come out empty). Tested with a USB Zikway pad and a Bluetooth PS4 controller.
+
+## S. GameCube and Wii ROM folders on first boot
+27. `packages/sx05re/emuelec/tmpfiles.d/emuelec-dirs.conf` - the list of ROM folders created at boot had no `gamecube` or `wii` entry, so those folders had to be made by hand even though the image ships Dolphin for both. They are created now, like the other systems.
