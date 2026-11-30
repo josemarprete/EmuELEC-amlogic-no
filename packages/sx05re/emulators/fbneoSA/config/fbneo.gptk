@@ -1,0 +1,37 @@
+# FBNeo standalone only saves/loads states from the keyboard (F10/F9).
+# The game reads the controller itself, so every plain button sends nothing here;
+# only the hotkey combos below send keys. Hotkey = Select or Home.
+#   Hotkey + R1 = save state, Hotkey + L1 = load state, Hotkey + Start = exit
+back = none
+start = none
+guide = none
+a = none
+b = none
+x = none
+y = none
+l1 = none
+l2 = none
+l3 = none
+r1 = none
+r2 = none
+r3 = none
+up = none
+down = none
+left = none
+right = none
+left_analog_up = none
+left_analog_down = none
+left_analog_left = none
+left_analog_right = none
+right_analog_up = none
+right_analog_down = none
+right_analog_left = none
+right_analog_right = none
+a_hk = none
+b_hk = none
+x_hk = none
+y_hk = none
+l2_hk = none
+r2_hk = none
+l1_hk = f9
+r1_hk = f10

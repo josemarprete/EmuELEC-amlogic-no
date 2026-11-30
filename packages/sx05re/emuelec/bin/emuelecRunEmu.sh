@@ -232,12 +232,14 @@ case ${PLATFORM} in
             RUNTHIS='${TBASH} advmame.sh "${PLATFORM}" "${ROMNAME}"'
                 elif [ "${EMU}" = "FbneoSA" ]; then
             set_kill_keys "fbneo"
+            VIRTUAL_KB=$(emuelec-utils set_gptokeyb fbneo "${GPTOKEYB}"); [[ -z "${VIRTUAL_KB// /}" ]] && VIRTUAL_KB="-c /usr/config/emuelec/configs/gptokeyb/fbneo.gptk"
             RUNTHIS='fbneo.sh "${ROMNAME}"'
                 fi
                 ;;
         "fbn"|"neogeo")
         if [ "${EMU}" = "FbneoSA" ]; then
             set_kill_keys "fbneo"
+            VIRTUAL_KB=$(emuelec-utils set_gptokeyb fbneo "${GPTOKEYB}"); [[ -z "${VIRTUAL_KB// /}" ]] && VIRTUAL_KB="-c /usr/config/emuelec/configs/gptokeyb/fbneo.gptk"
             RUNTHIS='fbneo.sh "${ROMNAME}"'
                 fi
                 ;;
@@ -360,6 +362,7 @@ case ${PLATFORM} in
             RUNTHIS='${RABIN} ${VERBOSE} -L /tmp/cores/fbneo_libretro.so --subsystem neocd --config ${RACONF} "${ROMNAME}"'
                 elif [ "${EMU}" = "FbneoSA" ]; then
             set_kill_keys "fbneo"
+            VIRTUAL_KB=$(emuelec-utils set_gptokeyb fbneo "${GPTOKEYB}"); [[ -z "${VIRTUAL_KB// /}" ]] && VIRTUAL_KB="-c /usr/config/emuelec/configs/gptokeyb/fbneo.gptk"
             RUNTHIS='fbneo.sh "${ROMNAME}" NCD'
                 fi
                 ;;

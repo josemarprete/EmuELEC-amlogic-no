@@ -56,5 +56,10 @@ sed -i "s|szAppRomPaths\[0\].*|szAppRomPaths\[0\] ${DIR}/|" /emuelec/configs/fbn
 export LIBGL_NOBANNER=1
 export LIBGL_SILENTSTUB=1
 
+# FBNeo writes quick saves, NVRAM/EEPROM and hiscores to paths relative to the
+# working directory ("config/games/"), so run it from its own config folder.
+mkdir -p /emuelec/configs/fbneo/config/games
+cd /emuelec/configs/fbneo
+
 fbfix $( emuelec-utils getmainfb )
 fbneo -joy -fullscreen "${ROM}" ${EXTRAOPTS} >> /emuelec/logs/emuelec.log 2>&1

@@ -75,6 +75,48 @@ declare -A GC_MUPEN64_STICKS=(
     ["righty,1"]="axis(%d+)"
 )
 
+# mupen64plus joystick event token for an SDL mapping value (b12 -> B12, h0.1 -> H0V1, a4 -> A4+)
+m64_tok() {
+    local v=${1#[+-]}
+    v=${v%\~}
+    case ${v:0:1} in
+        b) echo "B${v:1}" ;;
+        h) echo "H${v:1:1}V${v#*.}" ;;
+        a) echo "A${v:1}+" ;;
+    esac
+}
+
+# Hotkey combos for player 1: (Home or Select) + R1 save, + L1 load, + D-pad up next slot,
+# + Start stop. Written into [CoreEvents] so they follow the controller that is plugged in.
+set_hotkeys() {
+    local DEV=${1} MAP=${2}
+    local -A T=()
+    local rec k v
+    IFS=',' read -ra recs <<< "${MAP}"
+    for rec in "${recs[@]}"; do
+        k=${rec%%:*}; v=${rec#*:}
+        case ${k} in guide|back|leftshoulder|rightshoulder|start|dpup) T[${k}]=$(m64_tok "${v}") ;; esac
+    done
+    combo() {
+        local out="" hk
+        [[ -z "${T[${1}]}" ]] && return
+        for hk in guide back; do
+            [[ -n "${T[${hk}]}" ]] && out+="${out:+,}J${DEV}${T[${hk}]}/${T[${1}]}"
+        done
+        echo "${out}"
+    }
+    local -A EV=(
+        ["Save State"]=$(combo rightshoulder)
+        ["Load State"]=$(combo leftshoulder)
+        ["Increment Slot"]=$(combo dpup)
+        ["Stop"]=$(combo start)
+        ["Pause"]=""
+    )
+    for k in "${!EV[@]}"; do
+        sed -i "s|^Joy Mapping ${k} = .*|Joy Mapping ${k} = \"${EV[${k}]}\"|" "${CONFIG}"
+    done
+}
+
 clean_pad() {
     [[ -f "${CONFIG_TMP}" ]] && rm "${CONFIG_TMP}"
     [[ ! -f "${CONFIG}" ]] && return
@@ -166,6 +208,8 @@ set_pad() {
     sort "${CONFIG_TMP}" >> "${CONFIG}"
 	printf "\n\n" >> "${CONFIG}"
     rm -f "${CONFIG_TMP}"
+
+    [[ "${PLAYER}" == "1" ]] && set_hotkeys "$(( PLAYER - 1 ))" "${GC_MAP}"
 }
 
 jc_get_players

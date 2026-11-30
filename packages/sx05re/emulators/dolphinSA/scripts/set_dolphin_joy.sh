@@ -60,6 +60,7 @@ declare -A GC_DOLPHIN_BUTTONS=(
   [start]="Buttons/Start"
   [rightshoulder]="Buttons/Z"
   [guide]="Buttons/Hotkey"
+  [back]="Buttons/Hotkey"
 )
 
 declare -A WII_DOLPHIN_BUTTONS=(
@@ -328,6 +329,16 @@ set_pad() {
   [[ -z "${GC_RECORD}" ]] && echo "${JOYSTICK}/Modifier/Range = 50.000000000000000" >> ${CONFIG_TMP}
   GC_RECORD=$(cat ${CONFIG_TMP} | grep -E "^${JOYSTICK}/Dead Zone *= *(.*)$")
   [[ -z "${GC_RECORD}" ]] && echo "${JOYSTICK}/Dead Zone = 25.000000000000000" >> ${CONFIG_TMP}
+
+  # Select works as the hotkey too (the GameCube pad has no Select): merge both into one line.
+  local HK_EXPR="" HK_LINE
+  while read -r HK_LINE; do
+    HK_EXPR+="${HK_EXPR:+|}${HK_LINE#Buttons/Hotkey = }"
+  done < <(grep "^Buttons/Hotkey = " "${CONFIG_TMP}")
+  if [[ -n "${HK_EXPR}" ]]; then
+    sed -i "/^Buttons\/Hotkey = /d" "${CONFIG_TMP}"
+    echo "Buttons/Hotkey = ${HK_EXPR}" >> "${CONFIG_TMP}"
+  fi
 
   cat "${CONFIG_TMP}" | sort >> ${CONFIG}
 
