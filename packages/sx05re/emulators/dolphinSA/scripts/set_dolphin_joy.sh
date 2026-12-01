@@ -285,7 +285,13 @@ set_pad() {
       local WII_INDEX="${WII_DOLPHIN_BUTTONS[${BUTTON_INDEX}]}"
       if [[ ! -z "${WII_INDEX}" ]]; then
         if [[ "${BTN_TYPE}" == "b"  || "${BTN_TYPE}" == "h" ]]; then
-          [[ ! -z "${VAL}" ]] && echo "Classic/${WII_INDEX} = \`${VAL}\`" >> ${WII_CONFIG_TMP}
+          # Home/guide is also the save/load hotkey: a quick Home+R/L press
+          # must not open the Wii Home menu, so Home needs a 1 second hold.
+          if [[ "${WII_INDEX}" == "Buttons/Home" ]]; then
+            [[ ! -z "${VAL}" ]] && echo "Classic/${WII_INDEX} = hold(\`${VAL}\`, 1)" >> ${WII_CONFIG_TMP}
+          else
+            [[ ! -z "${VAL}" ]] && echo "Classic/${WII_INDEX} = \`${VAL}\`" >> ${WII_CONFIG_TMP}
+          fi
         fi
         if [[ "${BTN_TYPE}" == "a" ]]; then
           echo "Classic/${WII_INDEX} = \`${AXIS}-+\`" >> ${WII_CONFIG_TMP}
