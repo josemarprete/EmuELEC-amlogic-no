@@ -23,7 +23,7 @@ sudo apt install gcc make git unzip wget xz-utils libsdl2-dev libsdl2-mixer-dev 
 
 ## 4. Get the source
 ```
-git clone https://github.com/josemarprete/EmuELEC.git EmuELEC
+git clone https://github.com/josemarprete/EmuELEC-amlogic-no.git EmuELEC
 cd EmuELEC
 git checkout amlogic-no
 ```

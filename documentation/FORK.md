@@ -44,7 +44,7 @@ This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It 
 Build on Debian/Ubuntu (Ubuntu 22.04 in WSL2 works). Install the packages listed in the [build guide](BUILDING.md), then:
 
 ```bash
-git clone https://github.com/josemarprete/EmuELEC.git EmuELEC
+git clone https://github.com/josemarprete/EmuELEC-amlogic-no.git EmuELEC
 cd EmuELEC
 git checkout amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image

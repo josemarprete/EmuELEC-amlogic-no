@@ -2,10 +2,12 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-[![Release](https://img.shields.io/github/v/release/josemarprete/EmuELEC)](https://github.com/josemarprete/EmuELEC/releases/latest)
+[![Release](https://img.shields.io/github/v/release/josemarprete/EmuELEC-amlogic-no)](https://github.com/josemarprete/EmuELEC-amlogic-no/releases/latest)
 [![GPL-2.0 Licensed](https://shields.io/badge/license-GPL2-blue)](licenses/GPL-2.0-only.txt)
 
 Retro emulation for Amlogic TV boxes and boards.
+
+**Discord:** [join this fork's server](https://discord.com/invite/nUYf23cEZx) for help and news.
 
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
@@ -15,7 +17,7 @@ The fork is based on EmuELEC's `dev` branch and builds the `Amlogic-no` device (
 
 ## Download
 
-Get the images from the [latest release](https://github.com/josemarprete/EmuELEC/releases/latest).
+Get the images from the [latest release](https://github.com/josemarprete/EmuELEC-amlogic-no/releases/latest).
 
 | Image | Use it for | Chip |
 |---|---|---|
@@ -130,8 +132,8 @@ In Wii games use **Home** as the first button, because Select is also the Wii **
 On Ubuntu 22.04 (WSL2 works), with about 200 GB free:
 
 ```bash
-git clone -b amlogic-no https://github.com/josemarprete/EmuELEC.git
-cd EmuELEC
+git clone -b amlogic-no https://github.com/josemarprete/EmuELEC-amlogic-no.git
+cd EmuELEC-amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
 
