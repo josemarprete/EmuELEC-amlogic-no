@@ -33,7 +33,7 @@ Only the `Generic` image has been tested on real hardware: boxes with the S905Y4
 
 ## Install
 
-1. Write the image to an SD card or USB drive. [balenaEtcher](https://etcher.balena.io/) accepts the `.img.gz` file directly. This erases the card or drive.
+1. Write the image to an SD card or USB drive. [Raspberry Pi Imager](https://www.raspberrypi.com/software/) accepts the `.img.gz` file directly. This erases the card or drive.
 2. **`Generic` image only:** open the `EMUELEC` partition on your computer. Copy the file for your box from the `device_trees` folder to the root of the partition and rename it to `dtb.img`. Match the chip and the amount of RAM, for example `s4_s905y4_4g.dtb` for an S905Y4 with 4 GB.
 3. Boot the box from the card or drive. The first boot resizes the system and creates the `EEROMS` partition for your games, formatted as exFAT.
 4. Copy your games to the folder of each system on `EEROMS`. Systems with an empty folder stay hidden.
