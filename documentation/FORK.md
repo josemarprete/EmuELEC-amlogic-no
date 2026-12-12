@@ -1,9 +1,9 @@
-# EmuELEC fork for Amlogic-no (tested on S905Y4, S905W2, S905X2 and S928X)
+# EmuELEC fork for Amlogic-no (S905X2/Y2/X3/X4/Y4/W2, S922X and S928X boxes)
 
 This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC). It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to the EmuELEC team. Open an issue on this fork instead.
 
 - Branch: `amlogic-no`, based on the upstream `dev` branch.
-- Target: `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64`. It has been tested on TV boxes with an S905Y4 (MediaTek MT7663 Wi-Fi/Bluetooth), an S905W2 (Amlogic W1 Wi-Fi/Bluetooth), an S905X2 (Realtek RTL8821CS Wi-Fi) and an S928X (Ugoos SK1).
+- Target: `PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64`. The tested boxes are listed in the [README](../README.md#tested-boxes).
 - Every change is listed, with the reason for it, in [AMLOGIC-NO-CHANGES.md](AMLOGIC-NO-CHANGES.md).
 
 ## What is different from upstream

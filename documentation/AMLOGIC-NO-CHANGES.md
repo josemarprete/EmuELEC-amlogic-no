@@ -1,6 +1,6 @@
 # EmuELEC Amlogic-no – list of changes
 
-Tested on S905Y4, S905W2, S905X2 and S928X boxes. Paths are relative to the root of the repository. Later entries can change earlier ones.
+The tested boxes are listed in the [README](../README.md#tested-boxes). Paths are relative to the root of the repository. Later entries can change earlier ones.
 
 ## A. Build fixes
 1. `packages/addons/addon-depends/system-tools-depends/evtest/package.mk` – fixes an early build failure of the evtest package so the full image can finish.

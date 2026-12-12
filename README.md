@@ -29,7 +29,23 @@ Get the images from the [latest release](https://github.com/josemarprete/EmuELEC
 | `Alta` | Libre Computer Alta | A311D |
 | `Solitude` | Libre Computer Solitude | S905D3 |
 
-Only the `Generic` image has been tested on real hardware: boxes with the S905Y4, S905W2, S905X2 and S928X (Ugoos SK1). The board images come from the same build but have not been tested.
+The board images come from the same build as `Generic` but have not been tested.
+
+### Tested boxes
+
+The `Generic` image was tested on:
+
+| Chip | Box |
+|---|---|
+| S905Y4 | Tanix KP1, Izy Play 4K, Hako Pro |
+| S905W2 | Aquário STV 3000 Plus |
+| S905X2 | Super Console X2 Pro, Mecool KM9 |
+| S905X3 | T95 Max Plus, H96 Max X3, Vontar X3 |
+| S905X4 | Tanix X4 |
+| S922X | Beelink GT King |
+| S928X | Ugoos SK1, H96 Max M12 |
+
+Other boxes with these chips should work too, but may need a different device tree file (see step 2 below).
 
 ## Install
 
