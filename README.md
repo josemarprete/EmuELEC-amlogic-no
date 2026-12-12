@@ -43,7 +43,7 @@ The `Generic` image was tested on:
 | S905X3 | T95 Max Plus, H96 Max X3, Vontar X3 |
 | S905X4 | Tanix X4 |
 | S922X | Beelink GT King |
-| S928X | Ugoos SK1, H96 Max M12 |
+| S928X | H96 Max M12 (with `s5_s928x_ugoos_sk1_8g.dtb`) |
 
 Other boxes with these chips should work too, but may need a different device tree file (see step 2 below).
 
