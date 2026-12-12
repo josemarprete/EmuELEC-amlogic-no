@@ -33,7 +33,7 @@ Só a imagem `Generic` foi testada em aparelhos reais: boxes com S905Y4, S905W2,
 
 ## Instalação
 
-1. Grave a imagem em um cartão SD ou pendrive. O [balenaEtcher](https://etcher.balena.io/) aceita o arquivo `.img.gz` diretamente. Isso apaga tudo o que houver no cartão ou pendrive.
+1. Grave a imagem em um cartão SD ou pendrive. O [Raspberry Pi Imager](https://www.raspberrypi.com/software/) aceita o arquivo `.img.gz` diretamente. Isso apaga tudo o que houver no cartão ou pendrive.
 2. **Somente na imagem `Generic`:** abra a partição `EMUELEC` no computador. Copie o arquivo do seu aparelho da pasta `device_trees` para a raiz da partição e renomeie para `dtb.img`. Escolha de acordo com o chip e a quantidade de RAM, por exemplo `s4_s905y4_4g.dtb` para um S905Y4 com 4 GB.
 3. Ligue a box pelo cartão ou pendrive. A primeira inicialização redimensiona o sistema e cria a partição `EEROMS` para os jogos, formatada em exFAT.
 4. Copie seus jogos para a pasta de cada sistema na `EEROMS`. Sistemas com a pasta vazia ficam ocultos.
