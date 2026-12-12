@@ -7,7 +7,7 @@
 
 Retro emulation for Amlogic TV boxes and boards.
 
-**Discord:** join the discord [server](https://discord.com/invite/nUYf23cEZx) for help and news.
+**Discord:** join the [discord server](https://discord.com/invite/nUYf23cEZx) for help and news.
 
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
