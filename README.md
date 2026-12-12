@@ -72,6 +72,7 @@ The SSH login is `root` / `emuelec`.
 
 ### EmulationStation
 - **Skyscraper** added to the scraper menu. It works with your normal ScreenScraper account.
+- **Screenscraper** working on the available images.
 - **ArcadeDB scraper** works again.
 - The emulator selection shows **`AUTO (name)`**, so you can see which emulator is used.
 
