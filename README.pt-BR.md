@@ -7,7 +7,7 @@
 
 Emulação retrô para TV boxes e placas com chip Amlogic.
 
-**Discord:** [entre no servidor deste fork](https://discord.com/invite/nUYf23cEZx) para ajuda e novidades.
+**Discord:** entre no [servidor do discord](https://discord.com/invite/nUYf23cEZx) para ajuda e novidades.
 
 > **Este é um fork não oficial do [EmuELEC](https://github.com/EmuELEC/EmuELEC).** Ele não é afiliado à equipe do EmuELEC nem tem suporte dela. Por favor, não relate a eles problemas deste fork.
 
