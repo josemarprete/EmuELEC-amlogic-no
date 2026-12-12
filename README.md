@@ -1,119 +1,130 @@
-# EmuELEC  
-Retro emulation for Amlogic devices.
+# EmuELEC – Amlogic-no fork
 
-> **About this fork**
->
-> This is an unofficial fork of EmuELEC (branch `amlogic-no`, based on the upstream `dev` branch). It is not affiliated with or supported by the EmuELEC team.
-> It targets the `Amlogic-no` device (Amlogic S4 family, tested on S905Y4 and S905W2 TV boxes) and adds fixes for PPSSPP and OpenBOR black screens, MT7663 Wi-Fi/Bluetooth, a Skyscraper scraper, scraper fixes and an exFAT ROM partition by default.
-> See [documentation/FORK.md](documentation/FORK.md) for what is different, how to build and flash it, and known issues.
-> For the official project, releases and support, go to [EmuELEC/EmuELEC](https://github.com/EmuELEC/EmuELEC).
-Based on  [CoreELEC](https://github.com/CoreELEC/CoreELEC) and [Lakka](https://github.com/libretro/Lakka-LibreELEC) with tidbits from [Batocera](https://github.com/batocera-linux/batocera.linux). I just combine them with [Batocera-Emulationstation](https://github.com/batocera-linux/batocera-emulationstation) and some standalone emulators ([Advancemame](https://github.com/amadvance/advancemame), [PPSSPP](https://github.com/hrydgard/ppsspp), [Reicast](https://github.com/reicast/reicast-emulator), [Amiberry](https://github.com/midwan/amiberry) and others). 
+**English** | [Português (Brasil)](README.pt-BR.md)
 
----
-[![GitHub Release](https://img.shields.io/github/release/EmuELEC/EmuELEC.svg)](https://github.com/EmuELEC/EmuELEC/releases/latest)
-[![GPL-2.0 Licensed](https://shields.io/badge/license-GPL2-blue)](https://github.com/EmuELEC/EmuELEC/blob/master/licenses/GPL2.txt)
-[![Discord](https://img.shields.io/badge/chat-on%20discord-7289da.svg?logo=discord)](https://discord.gg/jQWCFwTn5T)
+[![Release](https://img.shields.io/github/v/release/josemarprete/EmuELEC)](https://github.com/josemarprete/EmuELEC/releases/latest)
+[![GPL-2.0 Licensed](https://shields.io/badge/license-GPL2-blue)](licenses/GPL-2.0-only.txt)
 
-### ⚠️**IMPORTANT**⚠️
-#### EmuELEC is now aarch64 ONLY, compiling and using the ARM version after version 3.9 is no longer supported. Please have a look at the master_32bit branch if you want to build the 32-bit version.
+Retro emulation for Amlogic TV boxes and boards.
 
----
-## Building this fork (Amlogic-no)
+> **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
-This guide builds the `Amlogic-no` images of this fork. The steps were used on Ubuntu 22.04 running under WSL2 on Windows. A native Ubuntu or Debian machine works the same way.
+The fork is based on EmuELEC's `dev` branch and builds the `Amlogic-no` device (Linux kernel 5.15.153, 64-bit). It adds fixes for black screens, controllers, saving, scrapers, Wi-Fi and Bluetooth, listed below.
 
-### 1. What you need
-- A 64-bit x86 PC with at least 8 GB of RAM. More cores make the build much faster.
-- About 200 GB of free disk space.
-- An internet connection: the first build downloads several GB of sources.
-- Several hours for the first build. Later builds reuse ccache and are much faster.
+**EmuELEC is free. It must not be sold, or bundled with hardware or ROMs.** No ROMs or BIOS files are included.
 
-### 2. Set up Ubuntu (Windows users: WSL2)
-On Windows, open PowerShell as administrator and install Ubuntu 22.04:
-```
-wsl --install -d Ubuntu-22.04
-```
-Open the Ubuntu shell, create your user, and build inside the Linux file system (for example `~/EmuELEC`). Building on a Windows drive (`/mnt/c/...`) is very slow and breaks file permissions. If your Windows system drive is small, move the WSL disk to a bigger drive with `wsl --export` / `wsl --import`.
+## Download
 
-### 3. Install the build dependencies
-```
-sudo apt update
-sudo apt install gcc make git unzip wget xz-utils libsdl2-dev libsdl2-mixer-dev libfreeimage-dev libfreetype6-dev libcurl4-openssl-dev rapidjson-dev libasound2-dev libgl1-mesa-dev build-essential libboost-all-dev cmake fonts-droid-fallback libvlc-dev libvlccore-dev vlc-bin texinfo premake4 golang libssl-dev curl patchelf xmlstarlet default-jre xsltproc libvpx-dev rdfind tzdata xfonts-utils lzop
-```
+Get the images from the [latest release](https://github.com/josemarprete/EmuELEC/releases/latest).
 
-### 4. Get the source
-```
-git clone <this fork's URL> EmuELEC
+| Image | Use it for | Chip |
+|---|---|---|
+| `Generic` | **TV boxes** | S905X2, S905Y2, S905X3, S905X4, S905Y4, S905W2, S922X, S928X |
+| `Khadas_VIM1S` | Khadas VIM1S | S905Y4 |
+| `Khadas_VIM4` | Khadas VIM4 | A311D2 |
+| `Odroid_C4` | Odroid C4 | S905X3 |
+| `Odroid_N2` | Odroid N2 / N2+ | S922X |
+| `Radxa_Zero` | Radxa Zero | S905Y2 |
+| `Radxa_Zero2` | Radxa Zero 2 | A311D |
+| `Alta` | Libre Computer Alta | A311D |
+| `Solitude` | Libre Computer Solitude | S905D3 |
+
+Only the `Generic` image has been tested on real hardware: boxes with the S905Y4, S905W2, S905X2 and S928X (Ugoos SK1). The board images come from the same build but have not been tested.
+
+## Install
+
+1. Write the image to an SD card or USB drive. [balenaEtcher](https://etcher.balena.io/) accepts the `.img.gz` file directly. This erases the card or drive.
+2. **`Generic` image only:** open the `EMUELEC` partition on your computer. Copy the file for your box from the `device_trees` folder to the root of the partition and rename it to `dtb.img`. Match the chip and the amount of RAM, for example `s4_s905y4_4g.dtb` for an S905Y4 with 4 GB.
+3. Boot the box from the card or drive. The first boot resizes the system and creates the `EEROMS` partition for your games, formatted as exFAT.
+4. Copy your games to the folder of each system on `EEROMS`. Systems with an empty folder stay hidden.
+
+To use another filesystem for the games, create a file named `ee_fstype` on the `EMUELEC` partition before the first boot, containing `vfat`, `ntfs`, `ext4`, `exfat`, or `no` for no separate partition.
+
+The SSH login is `root` / `emuelec`.
+
+> **Do not use the built-in system update.** It looks for official EmuELEC releases, not this fork's. To update, download a new image from this page.
+
+## What was changed and fixed
+
+### Emulators
+- **PPSSPP (PSP):** fixed the black screen with sound. The libretro PPSSPP core is now included too.
+- **OpenBOR and OpenBORff:** fixed the black screen with sound.
+- **Dolphin (GameCube/Wii):**
+  - Controllers are now mapped correctly. Before, the D-pad did nothing, and on some pads every button was wrong.
+  - Saving in a Wii game no longer opens the Wii Home menu, which crashed the game.
+- **Nintendo 64 (standalone):** you can now save and load from the controller. Pressing L1 + R1 no longer quits the game.
+- **FBNeo (standalone):**
+  - You can now save and load from the controller.
+  - Save states, high scores and per-game settings are now really kept.
+  - Players 2 to 4 each have their own D-pad.
+- **DraStic installer (Nintendo DS):** no longer removes melonDS and DeSmuME.
+- **Default emulators:** chosen again after testing. Every other emulator can still be selected.
+
+| System | Default emulator |
+|---|---|
+| PSP | PPSSPP (standalone) |
+| PlayStation | DuckStation (standalone) |
+| Dreamcast, NAOMI, Atomiswave | Flycast (standalone) |
+| Nintendo 64 | Mupen64Plus 32-bit (libretro) |
+| FinalBurn Neo, Neo Geo | FB Alpha 2012 (libretro) |
+| MAME, MVEM, TI-99 | MAME (libretro) |
+| Intellivision | FreeIntv (libretro) |
+
+### EmulationStation
+- **Skyscraper** added to the scraper menu. It works with your normal ScreenScraper account.
+- **ArcadeDB scraper** works again.
+- The emulator selection shows **`AUTO (name)`**, so you can see which emulator is used.
+
+### System
+- **Game folders:** every system now gets its folder on first boot. 69 were missing, including GameCube, Wii and 3DS.
+- **Games partition:** exFAT by default, so it can hold files larger than 4 GB and opens on Windows, macOS and Linux.
+
+### Hardware
+- **MediaTek MT7663 Wi-Fi and Bluetooth:** the firmware is included, the driver that froze the boot is blocked, and Wi-Fi is retried if it fails at boot.
+- **S905X2 / S905Y2 with Realtek SDIO Wi-Fi:** the box no longer restarts in a loop at the logo. Wi-Fi stays off on these boxes.
+- **Front display and IR remote:** both services now start at boot.
+
+The full technical list is in [documentation/AMLOGIC-NO-CHANGES.md](documentation/AMLOGIC-NO-CHANGES.md).
+
+## Save and load with the controller
+
+Hold **Select** or **Home**, then press the second button:
+
+| Action | Nintendo 64 (standalone) | FBNeo (standalone) | Dolphin (GameCube/Wii) |
+|---|---|---|---|
+| Save state | R1 | R1 | R2 |
+| Load state | L1 | L1 | L2 |
+| Next slot | D-pad up | – | D-pad up/down changes the slot |
+| Exit | Start | Start | Start |
+
+In Wii games use **Home** as the first button, because Select is also the Wii **–** button. To open the Wii Home menu, hold Home by itself for a moment.
+
+## Known issues
+
+- **S905X2 / S905Y2 with Realtek SDIO Wi-Fi** (for example RTL8821CS): Wi-Fi does not work. Use Ethernet or a USB adapter.
+- **MT7663:** 5 GHz networks do not connect. 2.4 GHz works, and Wi-Fi can take about 30 seconds to come up after boot.
+- **Amlogic W1 Bluetooth** (S905W2 box): does not work. Use a USB Bluetooth adapter.
+- **Dolphin:** too heavy for the weaker chips, where games can crash.
+- **Older OpenBOR games:** some need the `OpenBORff` core, set in the game's options.
+- **Double inputs, or holding a button does nothing:** check that your controller's turbo function is off.
+
+## Build it yourself
+
+On Ubuntu 22.04 (WSL2 works), with about 200 GB free:
+
+```bash
+git clone -b amlogic-no https://github.com/josemarprete/EmuELEC.git
 cd EmuELEC
-git checkout amlogic-no
-```
-
-### 5. Build the images
-```
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
-When the build finishes, the images are in `target/`, named like `EmuELEC-Amlogic-no.aarch64-4.8-<date>-<board>.img.gz`, each with a `.sha256` file. For TV boxes use the `Generic` image. Check the download with `sha256sum -c <file>.sha256`.
 
-### 6. Rebuild one package after a change
-You don't need a full rebuild to test a change. Clean and build just that package, then copy the result to a running box or build the image again:
-```
-PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC ./scripts/clean emuelec-emulationstation
-PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC ./scripts/build emuelec-emulationstation
-```
-The built files are in `build.EmuELEC-Amlogic-no.aarch64-*/install_pkg/<package>-*/`.
+The images are written to `target/`. See the [build guide](documentation/BUILDING.md) for the required packages and troubleshooting, and [documentation/FORK.md](documentation/FORK.md) for developer notes.
 
-### 7. If the build fails
-- Look for `FAILED` or `Error` in the output. The build wrapper does not always stop with an error code, so also check that the expected files exist.
-- Network errors while downloading sources: run the same command again, and it resumes.
-- To retry a broken package: `./scripts/clean <package>`, then run the image build again.
+## Credits
 
-### 8. Flash and first boot
-Write the `Generic` image to an SD card or USB drive (balenaEtcher works with `.img.gz`). On first boot the system creates an exFAT `EEROMS` partition for your ROMs. See [documentation/FORK.md](documentation/FORK.md) for how to choose another filesystem, device tree notes and known issues.
+EmuELEC is made by the [EmuELEC team](https://github.com/EmuELEC/EmuELEC), and all credit for it goes to them. It is based on [CoreELEC](https://github.com/CoreELEC/CoreELEC) and [Lakka](https://github.com/libretro/Lakka-LibreELEC), with parts from [Batocera](https://github.com/batocera-linux/batocera.linux) and many standalone emulators. This fork only adds fixes on top of their work.
 
----
-## Development
-
-### Build prerequisites
-
-These instructions are only for Debian/Ubuntu based systems.
-
-```
-$ apt install gcc make git unzip wget xz-utils libsdl2-dev libsdl2-mixer-dev libfreeimage-dev libfreetype6-dev libcurl4-openssl-dev rapidjson-dev libasound2-dev libgl1-mesa-dev build-essential libboost-all-dev cmake fonts-droid-fallback libvlc-dev libvlccore-dev vlc-bin texinfo premake4 golang libssl-dev curl patchelf xmlstarlet default-jre xsltproc libvpx-dev rdfind
-```
-
-### Building EmuELEC
-To build EmuELEC locally do the following:
-
-```
-$ git clone https://github.com/EmuELEC/EmuELEC.git
-$ cd EmuELEC
-$ git checkout dev
-$ PROJECT=Amlogic-ce DEVICE=Amlogic-ng ARCH=aarch64 DISTRO=EmuELEC make image
-```
-
-For the Odroid GO Advance/Super:
-```
-$ PROJECT=Rockchip DEVICE=OdroidGoAdvance ARCH=aarch64 DISTRO=EmuELEC make image
-```
-
-Note: In some cases you may also need to install the tzdata, xfonts-utils and/or lzop packages.
-```
-$ apt install tzdata xfonts-utils lzop
-```
-
-
-**Remember to use the proper DTB for your device!**
-
-### Submitting patches
-Please create a pull request with the changes you made in the dev branch and make sure to include a brief description of what you changed and why you did it.
-
-## Get in touch
-If you have a question, suggestions for new features, or need help configuring or installing EmuELEC, please visit [our forum](https://emuelec.org/). You may also want to visit our [wiki](https://github.com/EmuELEC/EmuELEC/wiki) or join our [Discord](https://discord.gg/jQWCFwTn5T).
-
-**EmuELEC DOES NOT INCLUDE KODI**
-
-Please note, this is mainly a personal project, I can't guarantee it will work with your box. I've spent many hours tweaking many things and making sure everything works, but I can't test everything and some things may not work yet. Also, be aware of hardware limitations and don't expect everything to run at 60FPS (especially N64, PSP, and Reicast). I can't guarantee that changes will be incorporated to fit your specific needs, but I welcome pull requests, help testing other boxes, and fixing problems in general.  
-I'm working on this project in my spare time, I'm not making any money from it, so it will take me a while to test all the changes properly, but I'll do my best to help you fix any problems you might have on other boxes, in my spare time.
+For the official project, its forum and its wiki, go to [EmuELEC/EmuELEC](https://github.com/EmuELEC/EmuELEC) and [emuelec.org](https://emuelec.org/).
 
 ## License
 
@@ -130,5 +141,3 @@ As EmuELEC includes code from many upstream projects it includes many copyright 
 All EmuELEC related logos, videos, images and branding in general are the sole property of EmuELEC. They are all copyrighted by the EmuELEC team and may not be included in any commercial application without proper permission (yes, that includes EmuELEC bundled with ROMS for donations!).
 
 However, you have permission to include/modify them in your forks/projects as long as they are fully open source and freely available (i.e. not under a bunch of "click on this sponsored ad to get the link!" buttons) and do not violate any copyright laws, even if you receive donations for such a project (we are not against donations for honest people!), we just ask that you give us the appropriate credits and if possible a link to this repo.
-
-Happy retrogaming!

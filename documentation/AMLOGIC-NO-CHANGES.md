@@ -1,6 +1,6 @@
-# EmuELEC Amlogic-no (S4 family, tested on S905Y4 and S905W2) – list of changes
+# EmuELEC Amlogic-no – list of changes
 
-Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to it.
+Tested on S905Y4, S905W2, S905X2 and S928X boxes. Paths are relative to the root of the repository. Later entries can change earlier ones.
 
 ## A. Build fixes
 1. `packages/addons/addon-depends/system-tools-depends/evtest/package.mk` – fixes an early build failure of the evtest package so the full image can finish.
@@ -10,7 +10,6 @@ Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to
 3. `packages/sx05re/emulators/PPSSPPSDL/patches/PPSSPPSDL-06-opaque-backbuffer-alpha.patch` (new) – standalone PPSSPP showed a black screen after the splash because the Mali window surface used its alpha channel. The patch forces the backbuffer alpha to opaque (masks alpha on clears/blends), so the picture shows.
 4. `projects/Amlogic-ce/devices/Amlogic-no/options` – appends `LIBRETRO_CORES+=" ppsspp"` so the libretro PPSSPP core is built into the image (it was missing for this device).
 5. `packages/sx05re/emuelec-emulationstation/config/es_systems.json` – standalone emulator is now the default for PSP, fbneo, intellivision, mvem, n64, atomiswave, dreamcast, naomi, neogeo, psx, ti99; libretro cores stay selectable. The `default` flags on the libretro entries were removed so each system has exactly one default (checked with the generator).
-6. Box-only (not in image): PPSSPP FPS counter on, L2 bound to Pause in `controls.ini`, shader entry removed from `ppsspp.ini`, P1/P2 controller order in `es_settings.cfg` (PS4 = player 1, Zikway = player 2).
 
 ## C. EmulationStation UI
 7. `.../emuelec-emulationstation/patches/emuelec-emulationstation-skyscraper-scraper.patch` (new) – adds Skyscraper as a scraper in the scraper menu (SkyscraperScraper.h/.cpp, registered next to ScreenScraper, CMake entries), with the same item selection (images, thumbnails, logos, videos, ratings, region) as ScreenScraper.
@@ -26,11 +25,8 @@ Source tree: `~/EmuELEC` in WSL (branch dev, uncommitted). Paths are relative to
 ## E. Front display and remote
 14. `.../openvfd-driver/scripts/openvfd-start` and `.../amremote/scripts/remote-config` – marked executable; without it the front-display and IR-remote services failed at boot.
 
-## F. Box-only workarounds (to remove after flashing the new image)
-`custom_start.sh` blocks (Wi-Fi firmware path/reload, PPSSPP bind mount, Bluetooth insmod), the bind-mounted `/storage/PPSSPPSDL.patched` and `/storage/emulationstation.skyscraper`, `/storage/bt-driver`, `/storage/firmware`, the systemd drop-in `emustation.service.d/skyscraper.conf`, and the `usbopts='modprobe.blacklist=bt_mt7668'` line in `/flash/config.ini`. Backups with `.bak*`/`.orig` suffixes sit next to the original files.
-
 ## G. Not changed / reverted
-The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were all reverted; the problem was on the TV side. No ScreenScraper developer credentials were added.
+The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were all reverted; the problem was on the TV side.
 
 ## H. Wi-Fi boot workaround (added after testing the first new image)
 15. `projects/Amlogic-ce/devices/Amlogic-no/filesystem/usr/bin/mt7663-wifi-fix` and `.../usr/lib/systemd/system/mt7663-wifi-fix.service` (new) - on this box the MT7663 Wi-Fi firmware load fails on the first attempt at boot ("Failed to get patch semaphore"), most likely because the chip is not ready yet. About 30 s after boot the service checks the kernel log and, only if that failure is present, reloads `mt7663s` once and rescans. `scripts/image` enables every device `*.service` automatically. Tested on the box as a `/storage/.config` copy: Wi-Fi came up after a reboot.
@@ -56,13 +52,13 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 22. `packages/sx05re/emuelec/bin/scripts/setup/install_drastic.sh` - the installer deleted the whole `nds` system from `es_systems.cfg` and re-created it without an emulator list, so melonDS and DeSmuME disappeared. It now adds DraStic as an extra emulator (the default) and keeps the libretro cores, restoring them on installs the old script had already stripped.
 
 ## O. Some defaults back to libretro
-23. `packages/sx05re/emuelec-emulationstation/config/es_systems.json` - after testing, seven systems went to to a libretro core as the default: FinalBurn Neo (`fbn`) and Neo Geo use `fbalpha2012`, N64 uses `mupen64plus_32b`, Intellivision uses `freeintv`, MVEM and TI-99 use `mame` (their upstream defaults), and MAME uses the libretro `mame` core instead of AdvanceMAME. PSP, PSX, Dreamcast, NAOMI and Atomiswave keep their standalone emulators as the default. The standalone emulators stay selectable.
+23. `packages/sx05re/emuelec-emulationstation/config/es_systems.json` - after testing, seven systems went back to a libretro core as the default: FinalBurn Neo (`fbn`) and Neo Geo use `fbalpha2012`, N64 uses `mupen64plus_32b`, Intellivision uses `freeintv`, MVEM and TI-99 use `mame` (their upstream defaults), and MAME uses the libretro `mame` core instead of AdvanceMAME. PSP, PSX, Dreamcast, NAOMI and Atomiswave keep their standalone emulators as the default. The standalone emulators stay selectable.
 
 ## P. Realtek SDIO Wi-Fi on G12A (S905X2 / S905Y2)
 24. `projects/Amlogic-ce/devices/Amlogic-no/filesystem/usr/lib/modprobe.d/rtw88-sdio-g12a.conf` (new) - on an S905X2 box (KM9PRO, RTL8821CS Wi-Fi, SDIO 024c:c821) the rtw88 SDIO driver hangs while powering the chip on: the SDIO write never completes, the watchdog panics the kernel and the box reboots about 50 s after boot, showing only the logo. The rule keeps the rtw88 SDIO drivers (`rtw_sdio`, `rtw_8821cs`, `rtw_8822cs`, `rtw_8822bs`, `rtw_8723cs`, `rtw_8723ds`) from loading on G12A chips only; other chips keep them. Ethernet works; Wi-Fi on those boxes stays off (it does not work under NextOS's newer kernel on the same box either).
 
 ## Q. Front display and IR remote scripts really executable now
-25. The `openvfd-start` and `remote-config` scripts were marked executable in the source earlier (item 14), but their packages were never rebuilt, so the images still had them without the executable bit ("Permission denied" at boot). Those packages are rebuilt for the next images.
+25. The `openvfd-start` and `remote-config` scripts were marked executable in the source earlier (item 14), but their packages were never rebuilt, so the images still had them without the executable bit ("Permission denied" at boot). Those packages were rebuilt.
 
 ## R. Dolphin (standalone) controllers fully mapped
 26. `packages/sx05re/emulators/dolphinSA/scripts/set_dolphin_joy.sh` - when "Dolphin auto gamepad" is on, the script turns the EmulationStation controller setup into Dolphin's GCPadNew.ini / WiimoteNew.ini. It used SDL numbering, but the Dolphin build (2409, evdev input) numbers things differently, so controllers only partly worked: the D-pad was written as `Hat 0 N/S/E/W`, which Dolphin does not have (it sees the D-pad as two axes), and on pads that also report keyboard keys (a USB Zikway pad reports volume and power keys) every button was off by those extra keys. The script now reads each controller's capabilities from `/sys/class/input/jsN/device/capabilities` and writes the button and axis numbers Dolphin really uses. Triggers use their full travel (`Axis N-+`), and the rumble line is written correctly (it used to come out empty). Tested with a USB Zikway pad and a Bluetooth PS4 controller.
@@ -80,4 +76,4 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 31. `packages/sx05re/emulators/fbneoSA/scripts/fbneo.sh` - the D-pad setup files (`p2defaults.ini` to `p4defaults.ini`) pointed every player at joystick 0, so player 1's D-pad moved all players and the other players' D-pads did nothing. Each player now uses its own joystick (player 2 `0x41xx`, player 3 `0x42xx`, player 4 `0x43xx`); files left by older versions are corrected on the next launch (only those exact old lines, anything the user changed is kept).
 
 ## V. Wii Home menu no longer opens when saving in Dolphin
-32. `packages/sx05re/emulators/dolphinSA/scripts/set_dolphin_joy.sh` - in Wii games the Home button of the emulated Classic Controller was on the same Home/guide button as the save/load hotkey, so Home + R saved the state and opened the Wii Home menu at the same moment, and the game crashed. Wii Home is now written as `hold(..., 1)`: a quick Hotkey + R / L only saves or loads, and holding Home on its own for a moment opens the Wii Home menu. Tested on an Ugoos SK1 (S922X).
+32. `packages/sx05re/emulators/dolphinSA/scripts/set_dolphin_joy.sh` - in Wii games the Home button of the emulated Classic Controller was on the same Home/guide button as the save/load hotkey, so Home + R saved the state and opened the Wii Home menu at the same moment, and the game crashed. Wii Home is now written as `hold(..., 1)`: a quick Hotkey + R / L only saves or loads, and holding Home on its own for a moment opens the Wii Home menu. Tested on an Ugoos SK1 (S928X).
