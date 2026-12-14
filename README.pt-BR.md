@@ -11,7 +11,7 @@ Emulação retrô para TV boxes e placas com chip Amlogic.
 
 **Vídeo de instalação** (clique para assistir):
 
-[![Vídeo de instalação](https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg)](https://www.youtube.com/watch?v=VjWARO0Yuow)
+<a href="https://www.youtube.com/watch?v=VjWARO0Yuow"><img src="https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg" alt="Vídeo de instalação" width="560"></a>
 
 > **Este é um fork não oficial do [EmuELEC](https://github.com/EmuELEC/EmuELEC).** Ele não é afiliado à equipe do EmuELEC nem tem suporte dela. Por favor, não relate a eles problemas deste fork.
 

@@ -11,7 +11,7 @@ Retro emulation for Amlogic TV boxes and boards.
 
 **Installation video** (in Portuguese, click to watch):
 
-[![Installation video (in Portuguese)](https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg)](https://www.youtube.com/watch?v=VjWARO0Yuow)
+<a href="https://www.youtube.com/watch?v=VjWARO0Yuow"><img src="https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg" alt="Installation video (in Portuguese)" width="560"></a>
 
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
