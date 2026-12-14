@@ -9,6 +9,8 @@ Retro emulation for Amlogic TV boxes and boards.
 
 **Discord:** join the [discord server](https://discord.com/invite/nUYf23cEZx) for help and news.
 
+**Instalation video** https://www.youtube.com/watch?v=VjWARO0Yuow
+
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
 The fork is based on EmuELEC's `dev` branch and builds the `Amlogic-no` device (Linux kernel 5.15.153, 64-bit). It adds fixes for black screens, controllers, saving, scrapers, Wi-Fi and Bluetooth, listed below.
