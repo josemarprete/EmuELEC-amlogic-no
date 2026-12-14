@@ -9,7 +9,9 @@ Retro emulation for Amlogic TV boxes and boards.
 
 **Discord:** join the [discord server](https://discord.com/invite/nUYf23cEZx) for help and news.
 
-**Instalation video** https://www.youtube.com/watch?v=VjWARO0Yuow
+**Installation video** (in Portuguese, click to watch):
+
+[![Installation video (in Portuguese)](https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg)](https://www.youtube.com/watch?v=VjWARO0Yuow)
 
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 

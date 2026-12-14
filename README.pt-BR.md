@@ -9,6 +9,10 @@ Emulação retrô para TV boxes e placas com chip Amlogic.
 
 **Discord:** entre no [servidor do discord](https://discord.com/invite/nUYf23cEZx) para ajuda e novidades.
 
+**Vídeo de instalação** (clique para assistir):
+
+[![Vídeo de instalação](https://img.youtube.com/vi/VjWARO0Yuow/maxresdefault.jpg)](https://www.youtube.com/watch?v=VjWARO0Yuow)
+
 > **Este é um fork não oficial do [EmuELEC](https://github.com/EmuELEC/EmuELEC).** Ele não é afiliado à equipe do EmuELEC nem tem suporte dela. Por favor, não relate a eles problemas deste fork.
 
 O fork é baseado no branch `dev` do EmuELEC e compila o dispositivo `Amlogic-no` (kernel Linux 5.15.153, 64 bits). Ele traz correções para telas pretas, controles, salvamento, scrapers, Wi-Fi e Bluetooth, listadas abaixo.
