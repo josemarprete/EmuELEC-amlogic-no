@@ -15,7 +15,7 @@ Emulação retrô para TV boxes e placas com chip Amlogic.
 
 > **Este é um fork não oficial do [EmuELEC](https://github.com/EmuELEC/EmuELEC).** Ele não é afiliado à equipe do EmuELEC nem tem suporte dela. Por favor, não relate a eles problemas deste fork.
 
-O fork é baseado no branch `dev` do EmuELEC e compila o dispositivo `Amlogic-no` (kernel Linux 5.15.153, 64 bits). Ele traz correções para telas pretas, controles, salvamento, scrapers, Wi-Fi e Bluetooth, listadas abaixo.
+O fork é baseado no branch `dev` do EmuELEC e compila o dispositivo `Amlogic-no` (kernel Linux 5.15.153, 64 bits). Ele traz correções para telas pretas, controles, salvamento, RetroAchievements, scrapers, Wi-Fi e Bluetooth, listadas abaixo.
 
 **O EmuELEC é gratuito. Ele não pode ser vendido, nem distribuído junto com aparelhos ou ROMs.** Nenhuma ROM ou BIOS está incluída.
 
@@ -99,6 +99,7 @@ O login SSH é `root` / `emuelec`.
 - A seleção de emulador mostra **`AUTO (nome)`**, para você saber qual emulador está em uso.
 
 ### Sistema
+- **RetroAchievements:** voltou a funcionar. Um erro herdado do EmuELEC oficial deixava o recurso desligado em todos os jogos, qualquer que fosse a configuração. A correção também foi [enviada ao EmuELEC oficial](https://github.com/EmuELEC/EmuELEC/pull/1708).
 - **Pastas de jogos:** todos os sistemas agora têm a pasta criada na primeira inicialização. Faltavam 69, entre elas GameCube, Wii e 3DS.
 - **Partição de jogos:** exFAT por padrão, então aceita arquivos maiores que 4 GB e abre no Windows, macOS e Linux.
 
@@ -129,6 +130,7 @@ Nos jogos de Wii, use **Home** como primeiro botão, porque o Select também é 
 - **Bluetooth Amlogic W1** (box com S905W2): não funciona. Use um adaptador Bluetooth USB.
 - **Dolphin:** pesado demais para os chips mais fracos, nos quais os jogos podem travar.
 - **Jogos antigos de OpenBOR:** alguns precisam do core `OpenBORff`, escolhido nas opções do jogo.
+- **RetroAchievements em jogos de arcade:** alguns fazem login mas não carregam conquistas, porque os cores FB Alpha 2012 e FBNeo não compartilham a memória do jogo (por exemplo, 1944). Os jogos de console funcionam.
 - **Comandos duplicados, ou segurar um botão não funciona:** verifique se o turbo do controle está desligado.
 
 ## Compile você mesmo
@@ -141,7 +143,7 @@ cd EmuELEC-amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
 
-As imagens ficam em `target/`. Veja o [guia de compilação](documentation/BUILDING.md) (em inglês) para os pacotes necessários e a solução de problemas, e [documentation/FORK.md](documentation/FORK.md) para notas de desenvolvimento.
+As imagens ficam em `target/`. O pacote xz foi atualizado para a 5.8.4, porque o link antigo de download não funciona mais ([pull request do Dargor no EmuELEC](https://github.com/EmuELEC/EmuELEC/pull/1705)). Veja o [guia de compilação](documentation/BUILDING.md) (em inglês) para os pacotes necessários e a solução de problemas, e [documentation/FORK.md](documentation/FORK.md) para notas de desenvolvimento.
 
 ## Créditos
 

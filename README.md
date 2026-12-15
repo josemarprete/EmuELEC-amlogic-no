@@ -15,7 +15,7 @@ Retro emulation for Amlogic TV boxes and boards.
 
 > **This is an unofficial fork of [EmuELEC](https://github.com/EmuELEC/EmuELEC).** It is not affiliated with or supported by the EmuELEC team. Please do not report problems from this fork to them.
 
-The fork is based on EmuELEC's `dev` branch and builds the `Amlogic-no` device (Linux kernel 5.15.153, 64-bit). It adds fixes for black screens, controllers, saving, scrapers, Wi-Fi and Bluetooth, listed below.
+The fork is based on EmuELEC's `dev` branch and builds the `Amlogic-no` device (Linux kernel 5.15.153, 64-bit). It adds fixes for black screens, controllers, saving, RetroAchievements, scrapers, Wi-Fi and Bluetooth, listed below.
 
 **EmuELEC is free. It must not be sold, or bundled with hardware or ROMs.** No ROMs or BIOS files are included.
 
@@ -99,6 +99,7 @@ The SSH login is `root` / `emuelec`.
 - The emulator selection shows **`AUTO (name)`**, so you can see which emulator is used.
 
 ### System
+- **RetroAchievements:** works again. A bug inherited from official EmuELEC kept it switched off in every game, whatever the setting. The fix was also [sent to official EmuELEC](https://github.com/EmuELEC/EmuELEC/pull/1708).
 - **Game folders:** every system now gets its folder on first boot. 69 were missing, including GameCube, Wii and 3DS.
 - **Games partition:** exFAT by default, so it can hold files larger than 4 GB and opens on Windows, macOS and Linux.
 
@@ -129,6 +130,7 @@ In Wii games use **Home** as the first button, because Select is also the Wii **
 - **Amlogic W1 Bluetooth** (S905W2 box): does not work. Use a USB Bluetooth adapter.
 - **Dolphin:** too heavy for the weaker chips, where games can crash.
 - **Older OpenBOR games:** some need the `OpenBORff` core, set in the game's options.
+- **RetroAchievements in arcade games:** some log in but load no achievements, because the FB Alpha 2012 and FBNeo cores do not share the game's memory (for example 1944). Console games work.
 - **Double inputs, or holding a button does nothing:** check that your controller's turbo function is off.
 
 ## Build it yourself
@@ -141,7 +143,7 @@ cd EmuELEC-amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
 
-The images are written to `target/`. See the [build guide](documentation/BUILDING.md) for the required packages and troubleshooting, and [documentation/FORK.md](documentation/FORK.md) for developer notes.
+The images are written to `target/`. The xz package was updated to 5.8.4, because the old download link no longer works ([EmuELEC pull request by Dargor](https://github.com/EmuELEC/EmuELEC/pull/1705)). See the [build guide](documentation/BUILDING.md) for the required packages and troubleshooting, and [documentation/FORK.md](documentation/FORK.md) for developer notes.
 
 ## Credits
 

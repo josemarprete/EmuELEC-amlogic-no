@@ -77,3 +77,9 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 
 ## V. Wii Home menu no longer opens when saving in Dolphin
 32. `packages/sx05re/emulators/dolphinSA/scripts/set_dolphin_joy.sh` - in Wii games the Home button of the emulated Classic Controller was on the same Home/guide button as the save/load hotkey, so Home + R saved the state and opened the Wii Home menu at the same moment, and the game crashed. Wii Home is now written as `hold(..., 1)`: a quick Hotkey + R / L only saves or loads, and holding Home on its own for a moment opens the Wii Home menu. Tested on an H96 Max M12 (S928X) running with the Ugoos SK1 device tree.
+
+## W. RetroAchievements enabled again
+33. `packages/sx05re/emuelec/bin/setsettings.sh` - since official commit f6df85dee7 the check was `if [[ $(array_contains ...) && "${2}" == "1" ]]`. `array_contains` answers through its return code and prints nothing, so the test was always false and every game got `cheevos_enable = "false"`. It now tests the return code and accepts `1` or `true`. Tested with a real account: Contra III (snes9x) logs in and loads its 30 achievements. Sent upstream as [EmuELEC pull request 1708](https://github.com/EmuELEC/EmuELEC/pull/1708).
+
+## X. xz 5.8.4
+34. `packages/compress/xz/` - the old download link (tukaani.org) returns 403, so a clean build failed. Updated to 5.8.4 from GitHub, taken from [EmuELEC pull request 1705](https://github.com/EmuELEC/EmuELEC/pull/1705) by Dargor. The image now also includes `liblzma.so.5.8.4`.
