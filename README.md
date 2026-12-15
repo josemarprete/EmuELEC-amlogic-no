@@ -143,7 +143,7 @@ cd EmuELEC-amlogic-no
 PROJECT=Amlogic-ce DEVICE=Amlogic-no ARCH=aarch64 DISTRO=EmuELEC make image
 ```
 
-The images are written to `target/`. The xz package was updated to 5.8.4, because the old download link no longer works ([EmuELEC pull request by Dargor](https://github.com/EmuELEC/EmuELEC/pull/1705)). See the [build guide](documentation/BUILDING.md) for the required packages and troubleshooting, and [documentation/FORK.md](documentation/FORK.md) for developer notes.
+The images are written to `target/`. The xz and u-boot-tools packages now download from working links, because the old ones are dead (EmuELEC pull requests [1705](https://github.com/EmuELEC/EmuELEC/pull/1705) and [1706](https://github.com/EmuELEC/EmuELEC/pull/1706) by Dargor). See the [build guide](documentation/BUILDING.md) for the required packages and troubleshooting, and [documentation/FORK.md](documentation/FORK.md) for developer notes.
 
 ## Credits
 

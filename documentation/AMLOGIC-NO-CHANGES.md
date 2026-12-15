@@ -83,3 +83,6 @@ The green tint experiments (HDMI RGB 8-bit, plane blend, colour properties) were
 
 ## X. xz 5.8.4
 34. `packages/compress/xz/` - the old download link (tukaani.org) returns 403, so a clean build failed. Updated to 5.8.4 from GitHub, taken from [EmuELEC pull request 1705](https://github.com/EmuELEC/EmuELEC/pull/1705) by Dargor. The image now also includes `liblzma.so.5.8.4`.
+
+## Y. u-boot-tools download link
+35. `projects/Amlogic-ce/devices/Amlogic-no/packages/tools/u-boot-tools/package.mk` - the old FTP link (ftp.denx.de) times out, so a clean build failed. u-boot-tools 2016.03 now downloads from git.u-boot-project.org, with the matching checksum, taken from [EmuELEC pull request 1706](https://github.com/EmuELEC/EmuELEC/pull/1706) by Dargor. Same version, so `mkimage` and `fw_printenv` are unchanged.
