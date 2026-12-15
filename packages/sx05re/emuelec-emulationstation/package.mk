@@ -42,7 +42,7 @@ PKG_CMAKE_OPTS_TARGET=" -DENABLE_EMUELEC=1 -DDISABLE_KODI=1 -DENABLE_FILEMANAGER
 # -DCHEEVOS_DEV_LOGIN=z=<yourusername>&y=<yourapikey>
 # and it should be placed next to this file
 
-# The ScreenScraper developer login is not passed as plain text: it is XOR-ed with a random
+# The ScreenScraper developer login and the RetroAchievements web API login are not passed as plain text: each is XOR-ed with a random
 # key here and decoded at run time (see emuelec-emulationstation-screenscraper-scrambled-login.patch),
 # so it does not show up as a readable string in the binary or in the build log.
 # This only makes casual extraction harder; it is not real protection.
@@ -62,6 +62,17 @@ do
       done
       PKG_CMAKE_OPTS_TARGET+=" -DSCREENSCRAPER_DEV_LOGIN_XOR=${SS_BYTES%,} -DSCREENSCRAPER_DEV_LOGIN_KEY=${SS_KEY}"
       unset SS_LOGIN SS_KEY SS_BYTES c
+    ;;
+    -DCHEEVOS_DEV_LOGIN=*)
+      RA_LOGIN="${p#-DCHEEVOS_DEV_LOGIN=}"
+      RA_KEY=$(( RANDOM % 256 ))
+      RA_BYTES=""
+      for (( i=0; i<${#RA_LOGIN}; i++ )); do
+        c=$(printf '%d' "'${RA_LOGIN:${i}:1}")
+        RA_BYTES+="$(printf '0x%02x' $(( c ^ ((RA_KEY + i * 31) & 255) ))),"
+      done
+      PKG_CMAKE_OPTS_TARGET+=" -DCHEEVOS_DEV_LOGIN_XOR=${RA_BYTES%,} -DCHEEVOS_DEV_LOGIN_KEY=${RA_KEY}"
+      unset RA_LOGIN RA_KEY RA_BYTES c
     ;;
     *)
       PKG_CMAKE_OPTS_TARGET+=" ${p}"

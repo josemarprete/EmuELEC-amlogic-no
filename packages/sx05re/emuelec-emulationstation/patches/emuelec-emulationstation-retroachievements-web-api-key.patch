@@ -97,3 +97,43 @@ index fbd17a3f4..987e4f6d5 100644
  
  	addGroup(_("OPTIONS"));
  
+--- a/CMakeLists.txt	2026-12-15 15:40:25.305758948 -0300
++++ b/CMakeLists.txt	2026-12-15 15:40:25.628597555 -0300
+@@ -270,6 +270,14 @@
+     add_definitions(-DCHEEVOS_DEV_LOGIN="${CHEEVOS_DEV_LOGIN}")
+ endif()
+ 
++# Scrambled RetroAchievements web API login (see package.mk): stored as XOR-ed bytes,
++# decoded at run time, so it does not appear as plain text in the binary.
++if(DEFINED CHEEVOS_DEV_LOGIN_XOR)
++    add_definitions(-DCHEEVOS_DEV_LOGIN_XOR=${CHEEVOS_DEV_LOGIN_XOR})
++    add_definitions(-DCHEEVOS_DEV_LOGIN_KEY=${CHEEVOS_DEV_LOGIN_KEY})
++    add_definitions(-DCHEEVOS_DEV_LOGIN=CHEEVOS_DEV_LOGIN_DECODED)
++endif()
++
+ if(DEFINED HFS_DEV_LOGIN)
+     add_definitions(-DHFS_DEV_LOGIN="${HFS_DEV_LOGIN}")
+ endif()
+--- a/es-app/src/RetroAchievements.cpp	2026-12-15 15:40:25.349758939 -0300
++++ b/es-app/src/RetroAchievements.cpp	2026-12-15 15:40:25.628818022 -0300
+@@ -125,6 +125,20 @@
+ 	RC_CONSOLE_SUPERVISION
+ };
+ 
++#if defined(CHEEVOS_DEV_LOGIN_XOR)
++// The built-in web API login, stored scrambled in the binary
++static std::string cheevosDevLogin()
++{
++	static const unsigned char enc[] = { CHEEVOS_DEV_LOGIN_XOR };
++	std::string login;
++	login.reserve(sizeof(enc));
++	for (size_t i = 0; i < sizeof(enc); i++)
++		login += (char)(enc[i] ^ (unsigned char)(CHEEVOS_DEV_LOGIN_KEY + i * 31));
++	return login;
++}
++#define CHEEVOS_DEV_LOGIN_DECODED cheevosDevLogin()
++#endif
++
+ // The web API needs "z=<username>&y=<web API key>". A key typed in the
+ // RetroAchievements settings is used first, then the one built in with
+ // CHEEVOS_DEV_LOGIN, if there is one.
