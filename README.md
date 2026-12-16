@@ -100,6 +100,7 @@ The SSH login is `root` / `emuelec`.
 
 ### System
 - **RetroAchievements:** works again. A bug inherited from official EmuELEC kept it switched off in every game, whatever the setting. The fix was also [sent to official EmuELEC](https://github.com/EmuELEC/EmuELEC/pull/1708).
+- **RetroAchievements menu:** shows your profile instead of an "Unauthenticated" error. If you build your own image, type your web API key (from retroachievements.org/settings) in the new **WEB API KEY** field.
 - **Game folders:** every system now gets its folder on first boot. 69 were missing, including GameCube, Wii and 3DS.
 - **Games partition:** exFAT by default, so it can hold files larger than 4 GB and opens on Windows, macOS and Linux.
 
@@ -131,6 +132,7 @@ In Wii games use **Home** as the first button, because Select is also the Wii **
 - **Dolphin:** too heavy for the weaker chips, where games can crash.
 - **Older OpenBOR games:** some need the `OpenBORff` core, set in the game's options.
 - **RetroAchievements in arcade games:** some log in but load no achievements, because the FB Alpha 2012 and FBNeo cores do not share the game's memory (for example 1944). Console games work.
+- **RetroAchievements in PPSSPP (PSP):** PPSSPP does not follow the global hardcore setting and comes with its own hardcore mode turned on. To use save states, turn off hardcore mode in PPSSPP's **Tools** settings.
 - **Double inputs, or holding a button does nothing:** check that your controller's turbo function is off.
 
 ## Build it yourself

@@ -100,6 +100,7 @@ O login SSH é `root` / `emuelec`.
 
 ### Sistema
 - **RetroAchievements:** voltou a funcionar. Um erro herdado do EmuELEC oficial deixava o recurso desligado em todos os jogos, qualquer que fosse a configuração. A correção também foi [enviada ao EmuELEC oficial](https://github.com/EmuELEC/EmuELEC/pull/1708).
+- **Menu RetroAchievements:** mostra seu perfil em vez do erro "Unauthenticated". Se você compilar sua própria imagem, digite sua chave da API web (de retroachievements.org/settings) no novo campo **WEB API KEY**.
 - **Pastas de jogos:** todos os sistemas agora têm a pasta criada na primeira inicialização. Faltavam 69, entre elas GameCube, Wii e 3DS.
 - **Partição de jogos:** exFAT por padrão, então aceita arquivos maiores que 4 GB e abre no Windows, macOS e Linux.
 
@@ -131,6 +132,7 @@ Nos jogos de Wii, use **Home** como primeiro botão, porque o Select também é 
 - **Dolphin:** pesado demais para os chips mais fracos, nos quais os jogos podem travar.
 - **Jogos antigos de OpenBOR:** alguns precisam do core `OpenBORff`, escolhido nas opções do jogo.
 - **RetroAchievements em jogos de arcade:** alguns fazem login mas não carregam conquistas, porque os cores FB Alpha 2012 e FBNeo não compartilham a memória do jogo (por exemplo, 1944). Os jogos de console funcionam.
+- **RetroAchievements no PPSSPP (PSP):** o PPSSPP não segue a configuração global de hardcore e vem com o próprio modo hardcore ligado. Para usar save states, desligue o modo hardcore nas configurações **Tools** (Ferramentas) do PPSSPP.
 - **Comandos duplicados, ou segurar um botão não funciona:** verifique se o turbo do controle está desligado.
 
 ## Compile você mesmo
